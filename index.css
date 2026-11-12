@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  background: #f0f4f8;
+  color: #1a2234;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c8d4e0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a8b8cc; }
+
+/* ── Shared card base ──────────────────────────────────── */
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* ── Coloured top-border cards ─────────────────────────── */
+.card-gas  { background: #ffffff; border: 1px solid #e2e8f0; border-top: 2px solid #06b6d4; border-radius: 12px; }
+.card-temp { background: #ffffff; border: 1px solid #e2e8f0; border-top: 2px solid #f97316; border-radius: 12px; }
+.card-hum  { background: #ffffff; border: 1px solid #e2e8f0; border-top: 2px solid #8b5cf6; border-radius: 12px; }
+.card-bat  { background: #ffffff; border: 1px solid #e2e8f0; border-top: 2px solid #10b981; border-radius: 12px; }
+
+/* ── Status pill ───────────────────────────────────────── */
+.pill {
+  display: inline-flex; align-items: center;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+}
+.pill-safe   { background: rgba(16,185,129,0.1);  color: #059669; border: 1px solid rgba(16,185,129,0.3); }
+.pill-warn   { background: rgba(245,158,11,0.1);  color: #d97706; border: 1px solid rgba(245,158,11,0.3); }
+.pill-danger { background: rgba(239,68,68,0.1);   color: #dc2626; border: 1px solid rgba(239,68,68,0.3);  }
+
+/* ── Demo tag ──────────────────────────────────────────── */
+.tag-demo {
+  font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #b45309;
+  background: rgba(180,83,9,0.08); border: 1px solid rgba(180,83,9,0.25);
+  padding: 2px 8px; border-radius: 999px;
+}
+
+/* ── Progress bar ──────────────────────────────────────── */
+.bar-track { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+.bar-fill  { height: 6px; border-radius: 3px; transition: width 0.8s ease; }
+
+/* ── Live dot ──────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.4); }
+}
+.dot-live { animation: pulse-dot 2s ease-in-out infinite; }
+
+/* ── Alert banners ─────────────────────────────────────── */
+.alert-danger  { background: rgba(239,68,68,0.08);  border-left: 3px solid #ef4444; color: #b91c1c; border-radius: 8px; }
+.alert-warning { background: rgba(245,158,11,0.08); border-left: 3px solid #f59e0b; color: #92400e; border-radius: 8px; }
+
+/* ── Label text ────────────────────────────────────────── */
+.label {
+  font-size: 0.65rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #8896aa;
+}
+
+/* ── Section heading ───────────────────────────────────── */
+.section-title {
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: #5a6578; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+  content: ''; display: block;
+  width: 20px; height: 2px;
+  background: linear-gradient(90deg, #d4a84b, transparent);
+  border-radius: 1px;
+}
+
+/* ── Recharts ──────────────────────────────────────────── */
+.recharts-tooltip-wrapper { outline: none !important; }
