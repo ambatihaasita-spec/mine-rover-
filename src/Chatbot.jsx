@@ -22,7 +22,7 @@ export default function Chatbot() {
    try {
       const host = ['generativelanguage', 'googleapis', 'com'].join('.');
       const res = await fetch(
-        'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent',
+        'https://' + host + '/v1beta/models/gemini-3.8-flash:generateContent',
         {
           method: 'POST',
           headers: {
