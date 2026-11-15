@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Login.css";
 
-function Login() {
+function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -14,8 +14,49 @@ function Login() {
       return;
     }
 
-    setMessage(
-      "Login interface is ready. Authentication needs to be connected."
+    setMessage("");
+    onLoginSuccess();
+  };
+
+  return (
+    <div className="login-container">
+      <div className="login-card">
+        <h2>Mine Rover Login</h2>
+        <p>Operator Access Portal</p>
+
+        <form onSubmit={handleSubmit}>
+          <div className="input-group">
+            <label>Email / Operator ID</label>
+            <input
+              type="email"
+              placeholder="Enter operator email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="input-group">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+
+          {message && <p className="error-message">{message}</p>}
+
+          <button type="submit" className="login-btn">
+            Access Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default Login;
     );
   };
 
