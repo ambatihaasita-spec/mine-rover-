@@ -28,7 +28,7 @@ export default function Chatbot() {
       if (res.ok) {
         setMessages((prev) => [...prev, { role: 'bot', text: data.reply }]);
       } else {
-        setMessages((prev) => [...prev, { role: 'bot', text: Error: ${data.error} }]);
+       setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + data.error }]);
       }
     } catch (err) {
       setMessages((prev) => [...prev, { role: 'bot', text: 'Network error. Please try again.' }]);
