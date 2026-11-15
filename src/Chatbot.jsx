@@ -44,7 +44,17 @@ export default function Chatbot() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userText })
+        body: JSON.stringify({
+  message: userText,
+  history: messages
+    .filter((m) => m.role === 'user' || m.role === 'bot')
+    .slice(0, -1)
+    .map((m) => ({
+      role: m.role === 'bot' ? 'model' : 'user',
+      parts: [{ text: m.text }]
+    }))
+    .slice(-12)
+})
       });
 
       if (!res.ok || !res.body) {
