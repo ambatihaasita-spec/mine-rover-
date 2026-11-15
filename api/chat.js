@@ -5,14 +5,14 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const message = body?.message;
+    const message = body?.message || 'Hello';
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel' });
     }
 
-    const systemPrompt = "You are a helpful AI assistant for the Mine Rover smart mine monitoring dashboard. Keep answers concise, friendly, and clear.";
+    const systemPrompt = "You are a smart, friendly, general-purpose AI assistant embedded inside the Mine Rover website. You can answer any question on any topic—including science, coding, math, general knowledge, writing, and mine safety. Keep your answers clear, helpful, and easy to read.";
 
     const response = await fetch(
       https://googleapis.com{apiKey},
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ parts: [{ text: message || 'Hello' }] }]
+          contents: [{ parts: [{ text: message }] }]
         })
       }
     );
@@ -32,7 +32,10 @@ export default async function handler(req, res) {
       return res.status(response.status).json({ error: data.error?.message || 'Gemini API error' });
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+    const firstCandidate = data?.candidates?.at(0);
+    const firstPart = firstCandidate?.content?.parts?.at(0);
+    const reply = firstPart?.text || 'No response generated.';
+
     return res.status(200).json({ reply });
 
   } catch (error) {
