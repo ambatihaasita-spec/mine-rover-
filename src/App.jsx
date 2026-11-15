@@ -44,10 +44,10 @@ function DashboardView({ data }) {
             <div className="card" style={{ padding: '18px 20px', flex: 1 }}>
               <p className="section-title" style={{ marginBottom: '12px' }}>Live Summary</p>
               {[
-               { label: 'Gas', value: `${Math.round(data.gas)} ppm`, color: '#06b6d4' },
+              { label: 'Gas',         value: `${Math.round(data.gas)} ppm`, color: '#06b6d4' },
 { label: 'Temperature', value: `${data.temp.toFixed(1)} °C`, color: '#f97316' },
-{ label: 'Humidity', value: `${data.humidity.toFixed(1)} %`, color: '#8b5cf6' },
-{ label: 'Battery', value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`, color: '#10b981' },
+{ label: 'Humidity',    value: `${data.humidity.toFixed(1)} %`, color: '#8b5cf6' },
+{ label: 'Battery',     value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`, color: '#10b981' },
               ].map(item => (
                 <div key={item.label} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
