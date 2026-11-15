@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -7,51 +7,99 @@ export default function Chatbot() {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const scrollRef = useRef(null);
 
-  const API_KEY = 'AQ.Ab8RN6JYvaBAYbAmA5awVd71tveZyxfzeLoPBFyp_z-w5UXBmQ';
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, loading]);
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!input.trim() || loading) return;
+    const userText = input.trim();
+    if (!userText || loading) return;
 
-    const userText = input;
     setMessages((prev) => [...prev, { role: 'user', text: userText }]);
     setInput('');
     setLoading(true);
 
-   try {
-      const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-      const res = await fetch(
-        'https://' + host + '/v1beta/models/gemini-3.8-flash:generateContent',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': API_KEY
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: 'You are the AI specialist for MINE ROVER, a Smart Mine Monitoring System. Answer any question about Mine Rover, mine safety, gas sensors, temperature, humidity, LiPo battery monitoring, camera feeds, and ESP32/LoRa connectivity clearly and concisely.' }]
-            },
-            contents: [{ parts: [{ text: userText }] }]
-          })
-        }
-      );
+    let accumulated = '';
+    let botStarted = false;
 
-      const data = await res.json();
-
-      if (res.ok) {
-        const reply = data.candidates.at(0).content.parts.at(0).text;
-        setMessages((prev) => [...prev, { role: 'bot', text: reply }]);
+    const appendBot = (text) => {
+      if (!botStarted) {
+        botStarted = true;
+        setMessages((prev) => [...prev, { role: 'bot', text }]);
       } else {
-        setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + (data.error?.message || 'API error') }]);
+        setMessages((prev) => {
+          const u = [...prev];
+          u[u.length - 1] = { role: 'bot', text };
+          return u;
+        });
+      }
+    };
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userText })
+      });
+
+      if (!res.ok || !res.body) {
+        let errMsg = 'Service unavailable. Please try again.';
+        try {
+          const errData = await res.json();
+          errMsg = errData.error || errMsg;
+        } catch {}
+        appendBot('Error: ' + errMsg);
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buffer.indexOf('\n')) !== -1) {
+          const line = buffer.slice(0, nl);
+          buffer = buffer.slice(nl + 1);
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const obj = JSON.parse(payload);
+            if (obj.error) {
+              appendBot('Error: ' + obj.error);
+              return;
+            }
+            if (obj.text) {
+              accumulated += obj.text;
+              appendBot(accumulated);
+            }
+          } catch {
+            // ignore malformed fragments
+          }
+        }
+      }
+
+      if (!botStarted) {
+        appendBot('No response generated. Please try again.');
       }
     } catch (err) {
-      setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + err.message }]);
+      appendBot('Error: ' + (err.message || 'Network error. Please check your connection.'));
     } finally {
       setLoading(false);
     }
   };
+
+  const lastIsUser = messages.length > 0 && messages[messages.length - 1].role === 'user';
 
   return (
     <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 9999, fontFamily: 'sans-serif' }}>
@@ -84,16 +132,19 @@ export default function Chatbot() {
             </button>
           </div>
 
-          <div style={{
-            padding: '14px',
-            height: '280px',
-            overflowY: 'auto',
-            backgroundColor: '#f8fafc',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-            fontSize: '13px'
-          }}>
+          <div
+            ref={scrollRef}
+            style={{
+              padding: '14px',
+              height: '280px',
+              overflowY: 'auto',
+              backgroundColor: '#f8fafc',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              fontSize: '13px'
+            }}
+          >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -105,13 +156,14 @@ export default function Chatbot() {
                   alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
                   backgroundColor: msg.role === 'user' ? '#2563eb' : '#ffffff',
                   color: msg.role === 'user' ? '#ffffff' : '#1e293b',
-                  border: msg.role === 'user' ? 'none' : '1px solid #e2e8f0'
+                  border: msg.role === 'user' ? 'none' : '1px solid #e2e8f0',
+                  whiteSpace: 'pre-wrap'
                 }}
               >
                 {msg.text}
               </div>
             ))}
-            {loading && <div style={{ color: '#64748b', fontSize: '12px', fontStyle: 'italic' }}>Thinking...</div>}
+            {loading && lastIsUser && <div style={{ color: '#64748b', fontSize: '12px', fontStyle: 'italic' }}>Thinking...</div>}
           </div>
 
           <form onSubmit={sendMessage} style={{
