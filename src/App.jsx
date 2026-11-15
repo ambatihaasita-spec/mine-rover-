@@ -1,4 +1,5 @@
 import Chatbot from './Chatbot';
+import Login from './Login';
 import React, { useState } from 'react'
 import useSensorData from './hooks/useSensorData'
 import Sidebar from './components/Sidebar'
@@ -43,10 +44,10 @@ function DashboardView({ data }) {
             <div className="card" style={{ padding: '18px 20px', flex: 1 }}>
               <p className="section-title" style={{ marginBottom: '12px' }}>Live Summary</p>
               {[
-                { label: 'Gas',         value: `${Math.round(data.gas)} ppm`,                             color: '#06b6d4' },
-                { label: 'Temperature', value: `${data.temp.toFixed(1)} °C`,                              color: '#f97316' },
-                { label: 'Humidity',    value: `${data.humidity.toFixed(1)} %`,                           color: '#8b5cf6' },
-                { label: 'Battery',     value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`, color: '#10b981' },
+                { label: 'Gas',         value: ${Math.round(data.gas)} ppm,                             color: '#06b6d4' },
+                { label: 'Temperature', value: ${data.temp.toFixed(1)} °C,                              color: '#f97316' },
+                { label: 'Humidity',    value: ${data.humidity.toFixed(1)} %,                           color: '#8b5cf6' },
+                { label: 'Battery',     value: ${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V, color: '#10b981' },
               ].map(item => (
                 <div key={item.label} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -84,8 +85,13 @@ function PageRouter({ activeNav, data }) {
 }
 
 export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [activeNav, setActiveNav] = useState('dashboard')
   const data = useSensorData(2000)
+
+  if (!isLoggedIn) {
+    return <Login onLoginSuccess={() => setIsLoggedIn(true)} />
+  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#f0f4f8' }}>
