@@ -48,8 +48,7 @@ export default function Chatbot() {
   message: userText,
   history: messages
     .filter((m) => m.role === 'user' || m.role === 'bot')
-    .slice(0, -1)
-    .map((m) => ({
+.map((m) => ({
       role: m.role === 'bot' ? 'model' : 'user',
       parts: [{ text: m.text }]
     }))
