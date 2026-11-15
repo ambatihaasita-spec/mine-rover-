@@ -19,12 +19,16 @@ export default function Chatbot() {
     setInput('');
     setLoading(true);
 
-    try {
+   try {
+      const host = ['generativelanguage', 'googleapis', 'com'].join('.');
       const res = await fetch(
-        'https://googleapis.com' + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + API_KEY,
+        'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': API_KEY
+          },
           body: JSON.stringify({
             systemInstruction: {
               parts: [{ text: 'You are the AI specialist for MINE ROVER, a Smart Mine Monitoring System. Answer any question about Mine Rover, mine safety, gas sensors, temperature, humidity, LiPo battery monitoring, camera feeds, and ESP32/LoRa connectivity clearly and concisely.' }]
