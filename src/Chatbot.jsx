@@ -8,6 +8,8 @@ export default function Chatbot() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const API_KEY = 'AQ.Ab8RN6JYvaBAYbAmA5awVd71tveZyxfzeLoPBFyp_z-w5UXBmQ';
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim() || loading) return;
@@ -18,23 +20,27 @@ export default function Chatbot() {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userText })
-      });
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error('Server returned non-JSON: ' + text.slice(0, 60));
-      }
+      const res = await fetch(
+        'https://googleapis.com' + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + API_KEY,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'You are the AI specialist for MINE ROVER, a Smart Mine Monitoring System. Answer any question about Mine Rover, mine safety, gas sensors, temperature, humidity, LiPo battery monitoring, camera feeds, and ESP32/LoRa connectivity clearly and concisely.' }]
+            },
+            contents: [{ parts: [{ text: userText }] }]
+          })
+        }
+      );
+
+      const data = await res.json();
 
       if (res.ok) {
-        setMessages((prev) => [...prev, { role: 'bot', text: data.reply }]);
+        const reply = data.candidates.at(0).content.parts.at(0).text;
+        setMessages((prev) => [...prev, { role: 'bot', text: reply }]);
       } else {
-        setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + data.error }]);
+        setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + (data.error?.message || 'API error') }]);
       }
     } catch (err) {
       setMessages((prev) => [...prev, { role: 'bot', text: 'Error: ' + err.message }]);
