@@ -4,6 +4,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Gemini API key is missing' });
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
   try {
     const body = typeof req.body === 'string'
       ? JSON.parse(req.body)
@@ -15,148 +24,76 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-      return res.status(500).json({
-        error: 'GEMINI_API_KEY is missing in Vercel'
-      });
-    }
-
     const systemPrompt = `You are the official AI specialist for MINE ROVER, a Smart Mine Monitoring System and rover telemetry platform.
+
 Your expertise covers:
-- Underground mine safety, hazardous gas detection (methane, carbon monoxide, oxygen levels), temperature, and humidity monitoring.
-- Mine Rover hardware, LiPo battery health/voltage monitoring, live camera feeds, and ESP32/LoRa wireless communication.
-- Interpreting dashboard sensor readings, safety alerts, and troubleshooting rover connectivity.
+- Underground mine safety and hazardous gas detection.
+- Temperature and humidity monitoring.
+- Mine Rover hardware and battery monitoring.
+- ESP32 and LoRa communication.
+- Blynk dashboard readings, alerts and troubleshooting.
 
-Answer concisely and accurately, focused only on Mine Rover, mining safety, rover robotics, sensors, ESP32/LoRa, and dashboard data. Keep replies short and to the point. If a user asks about something unrelated, politely steer them back to Mine Rover topics.`;
+Answer accurately, concisely and clearly. Focus on Mine Rover and its technology.`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
+    const history = Array.isArray(body.history)
+      ? body.history.slice(-8)
+      : [];
 
-    const requestBody = {
-      systemInstruction: {
-        parts: [{ text: systemPrompt }]
-      },
-      contents: [
-        ...(Array.isArray(body?.history) ? body.history.slice(-12) : []),
-        { role: 'user', parts: [{ text: message }] }
-      ],
-      generationConfig: {
-        maxOutputTokens: 400
-      }
-    };
-
-    // Retry temporary Gemini errors up to 3 times.
-    let response;
-    const retryableStatuses = [408, 429, 500, 502, 503, 504];
-
-    for (let attempt = 0; attempt < 4; attempt++) {
-      response = await fetch(url, {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+      {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (response.ok) break;
-
-      if (
-        !retryableStatuses.includes(response.status) ||
-        attempt === 3
-      ) {
-        break;
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: [
+            ...history,
+            { role: 'user', parts: [{ text: message }] }
+          ],
+          generationConfig: {
+            maxOutputTokens: 300
+          }
+        })
       }
+    );
 
-      await new Promise(resolve =>
-        setTimeout(resolve, 1000 * (2 ** attempt))
-      );
-    }
+    const data = await response.json();
 
     if (!response.ok) {
-      const errorText = await response.text();
-      let errMsg = 'Gemini API error';
-
-      try {
-        const errorData = JSON.parse(errorText);
-        errMsg = errorData.error?.message || errMsg;
-      } catch {
-        errMsg = errorText || errMsg;
-      }
-
-      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache, no-transform');
-
-      res.write(`data: ${JSON.stringify({ error: errMsg })}\n\n`);
-      return res.end();
+      return res.status(response.status).json({
+        error: data.error?.message || 'Gemini API error'
+      });
     }
 
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || '')
+      .join('');
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-
-    let buffer = '';
-
-    function processLine(line) {
-      const trimmed = line.trim();
-
-      if (!trimmed.startsWith('data:')) return;
-
-      const payload = trimmed.slice(5).trim();
-
-      if (!payload || payload === '[DONE]') return;
-
-      try {
-        const parsed = JSON.parse(payload);
-        const text = parsed?.candidates?.[0]?.content?.parts
-          ?.map(part => part.text || '')
-          .join('');
-
-        if (text) {
-          res.write(`data: ${JSON.stringify({ text })}\n\n`);
-        }
-      } catch {
-        // Ignore malformed SSE fragments.
-      }
+    if (!answer) {
+      return res.status(502).json({
+        error: 'Gemini returned an empty response.'
+      });
     }
 
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-
-      let nl;
-
-      while ((nl = buffer.indexOf('\n')) !== -1) {
-        const line = buffer.slice(0, nl);
-        buffer = buffer.slice(nl + 1);
-        processLine(line);
-      }
-    }
-
-    buffer += decoder.decode();
-
-    if (buffer.trim()) {
-      processLine(buffer);
-    }
-
-    res.write('data: [DONE]\n\n');
-    res.end();
+    return res.status(200).json({ text: answer });
 
   } catch (error) {
-    if (!res.headersSent) {
-      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    if (error.name === 'AbortError') {
+      return res.status(504).json({
+        error: 'Gemini took too long. Please try again.'
+      });
     }
 
-    res.write(`data: ${JSON.stringify({
+    return res.status(500).json({
       error: error.message || 'Internal server error'
-    })}\n\n`);
+    });
 
-    res.end();
+  } finally {
+    clearTimeout(timeout);
   }
 }
