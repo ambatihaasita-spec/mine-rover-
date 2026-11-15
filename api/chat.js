@@ -34,7 +34,10 @@ Answer concisely and accurately, focused only on Mine Rover, mining safety, rove
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ parts: [{ text: message }] }],
+       contents: [
+  ...(Array.isArray(body?.history) ? body.history.slice(-12) : []),
+  { role: 'user', parts: [{ text: message }] }
+],
         generationConfig: { temperature: 0.4, maxOutputTokens: 400 }
       })
     });
