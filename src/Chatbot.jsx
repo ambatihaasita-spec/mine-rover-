@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: 'bot', text: 'Hi! How can I help you with Mine Rover today?' }
+    { role: 'bot', text: 'Hi! Welcome to Mine Rover. I am your AI assistant. Ask me anything about our mine monitoring system!' }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -85,6 +85,13 @@ export default function Chatbot() {
     }
   };
 
+  const suggestions = [
+    'What is Mine Rover?',
+    'Which sensors are used?',
+    'How does LoRa work?',
+    'Explain mine safety alerts'
+  ];
+
   const lastIsUser =
     messages.length > 0 &&
     messages[messages.length - 1].role === 'user';
@@ -92,87 +99,166 @@ export default function Chatbot() {
   return (
     <div style={{
       position: 'fixed',
-      bottom: '20px',
-      right: '20px',
+      bottom: '24px',
+      right: '24px',
       zIndex: 9999,
-      fontFamily: 'sans-serif'
+      fontFamily: "'Inter', 'Segoe UI', sans-serif"
     }}>
+
       {isOpen && (
         <div style={{
-          marginBottom: '12px',
-          width: '340px',
-          backgroundColor: '#ffffff',
-          border: '1px solid #d1d5db',
-          borderRadius: '16px',
-          boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+          marginBottom: '16px',
+          width: 'min(390px, calc(100vw - 32px))',
+          background: '#ffffff',
+          border: '1px solid #dbeafe',
+          borderRadius: '22px',
+          boxShadow: '0 15px 50px rgba(30, 64, 175, 0.16)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden'
         }}>
+
+          {/* Header */}
           <div style={{
-            backgroundColor: '#1e293b',
-            color: '#ffffff',
-            padding: '12px 16px',
+            background: 'linear-gradient(135deg, #eff6ff, #dbeafe)',
+            padding: '19px 18px',
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
+            alignItems: 'center',
+            gap: '12px',
+            borderBottom: '1px solid #dbeafe'
           }}>
-            <span style={{
-              fontWeight: '600',
-              fontSize: '14px'
+
+            <div style={{
+              width: '46px',
+              height: '46px',
+              borderRadius: '15px',
+              background: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '25px',
+              boxShadow: '0 3px 12px rgba(37,99,235,0.12)'
             }}>
-              Mine Rover AI Assistant
-            </span>
+              🚜
+            </div>
+
+            <div style={{ flex: 1 }}>
+              <div style={{
+                color: '#172554',
+                fontWeight: '700',
+                fontSize: '15px'
+              }}>
+                Mine Rover AI
+              </div>
+
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                marginTop: '5px',
+                color: '#64748b',
+                fontSize: '11px'
+              }}>
+                <span style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  background: '#22c55e'
+                }} />
+                AI Assistant
+              </div>
+            </div>
 
             <button
               onClick={() => setIsOpen(false)}
               style={{
-                background: 'none',
+                width: '32px',
+                height: '32px',
+                borderRadius: '10px',
                 border: 'none',
-                color: '#ffffff',
-                fontSize: '16px',
+                background: '#ffffff',
+                color: '#475569',
+                fontSize: '18px',
                 cursor: 'pointer'
               }}
             >
-              ✕
+              ×
             </button>
           </div>
 
+          {/* Chat area */}
           <div
             ref={scrollRef}
             style={{
-              padding: '14px',
-              height: '280px',
+              padding: '18px',
+              height: '330px',
               overflowY: 'auto',
-              backgroundColor: '#f8fafc',
+              background: '#f8fbff',
               display: 'flex',
               flexDirection: 'column',
-              gap: '10px',
-              fontSize: '13px'
+              gap: '13px'
             }}
           >
+
+            <div style={{
+              fontSize: '10px',
+              color: '#94a3b8',
+              textAlign: 'center',
+              letterSpacing: '1px',
+              fontWeight: '600'
+            }}>
+              MINE ROVER SUPPORT
+            </div>
+
             {messages.map((msg, idx) => (
               <div
                 key={idx}
                 style={{
-                  padding: '10px 12px',
-                  borderRadius: '12px',
-                  maxWidth: '82%',
-                  lineHeight: '1.4',
-                  alignSelf:
-                    msg.role === 'user' ? 'flex-end' : 'flex-start',
-                  backgroundColor:
-                    msg.role === 'user' ? '#2563eb' : '#ffffff',
-                  color:
-                    msg.role === 'user' ? '#ffffff' : '#1e293b',
-                  border:
-                    msg.role === 'user'
-                      ? 'none'
-                      : '1px solid #e2e8f0',
-                  whiteSpace: 'pre-wrap'
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  gap: '8px',
+                  justifyContent:
+                    msg.role === 'user' ? 'flex-end' : 'flex-start'
                 }}
               >
-                {msg.text}
+
+                {msg.role === 'bot' && (
+                  <div style={{
+                    width: '28px',
+                    height: '28px',
+                    minWidth: '28px',
+                    borderRadius: '10px',
+                    background: '#dbeafe',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '15px'
+                  }}>
+                    🚜
+                  </div>
+                )}
+
+                <div style={{
+                  padding: '11px 14px',
+                  borderRadius: msg.role === 'user'
+                    ? '16px 16px 4px 16px'
+                    : '16px 16px 16px 4px',
+                  maxWidth: '82%',
+                  lineHeight: '1.6',
+                  fontSize: '13px',
+                  whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
+                  background: msg.role === 'user'
+                    ? 'linear-gradient(135deg, #2563eb, #3b82f6)'
+                    : '#ffffff',
+                  color: msg.role === 'user' ? '#ffffff' : '#334155',
+                  border: msg.role === 'user'
+                    ? 'none'
+                    : '1px solid #e2e8f0',
+                  boxShadow: '0 2px 8px rgba(15,23,42,0.04)'
+                }}>
+                  {msg.text}
+                </div>
               </div>
             ))}
 
@@ -180,60 +266,123 @@ export default function Chatbot() {
               <div style={{
                 color: '#64748b',
                 fontSize: '12px',
-                fontStyle: 'italic'
+                fontStyle: 'italic',
+                paddingLeft: '38px'
               }}>
-                Thinking...
+                Mine Rover AI is thinking...
+              </div>
+            )}
+
+            {/* Suggested questions */}
+            {messages.length === 1 && !loading && (
+              <div style={{ marginTop: '8px' }}>
+                <div style={{
+                  fontSize: '11px',
+                  color: '#64748b',
+                  fontWeight: '600',
+                  marginBottom: '9px'
+                }}>
+                  QUICK QUESTIONS
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '7px'
+                }}>
+                  {suggestions.map((question) => (
+                    <button
+                      key={question}
+                      onClick={() => setInput(question)}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #bfdbfe',
+                        color: '#2563eb',
+                        borderRadius: '20px',
+                        padding: '8px 11px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                        fontWeight: '500'
+                      }}
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
+          {/* Input area */}
           <form
             onSubmit={sendMessage}
             style={{
-              padding: '10px',
-              backgroundColor: '#ffffff',
-              borderTop: '1px solid #e2e8f0',
-              display: 'flex',
-              gap: '8px'
+              padding: '14px',
+              background: '#ffffff',
+              borderTop: '1px solid #e2e8f0'
             }}
           >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question..."
-              style={{
-                flex: 1,
-                padding: '8px 12px',
-                fontSize: '13px',
-                color: '#1e293b',
-                border: '1px solid #cbd5e1',
-                borderRadius: '8px',
-                outline: 'none'
-              }}
-            />
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '9px',
+              padding: '5px 6px 5px 13px',
+              border: '1px solid #dbeafe',
+              borderRadius: '14px',
+              background: '#f8fafc',
+              boxShadow: '0 2px 8px rgba(37,99,235,0.04)'
+            }}>
 
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                border: 'none',
-                padding: '8px 14px',
-                borderRadius: '8px',
-                fontSize: '13px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                opacity: loading ? 0.6 : 1
-              }}
-            >
-              Send
-            </button>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask about Mine Rover..."
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: '9px 0',
+                  fontSize: '12px',
+                  color: '#1e293b',
+                  border: 'none',
+                  outline: 'none',
+                  background: 'transparent'
+                }}
+              />
+
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '11px',
+                  background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontSize: '17px',
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  opacity: loading || !input.trim() ? 0.55 : 1
+                }}
+                aria-label="Send message"
+              >
+                ➤
+              </button>
+            </div>
+
+            <div style={{
+              textAlign: 'center',
+              color: '#94a3b8',
+              fontSize: '10px',
+              marginTop: '10px'
+            }}>
+              Powered by Mine Rover AI
+            </div>
           </form>
         </div>
       )}
 
+      {/* Floating chatbot button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         style={{
@@ -241,19 +390,19 @@ export default function Chatbot() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: '54px',
-          height: '54px',
-          borderRadius: '50%',
-          backgroundColor: '#2563eb',
+          width: '60px',
+          height: '60px',
+          borderRadius: '20px',
+          background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
           color: '#ffffff',
-          border: 'none',
-          fontSize: '22px',
-          boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)',
+          border: '3px solid #ffffff',
+          fontSize: '25px',
+          boxShadow: '0 6px 22px rgba(37,99,235,0.35)',
           cursor: 'pointer'
         }}
         aria-label="Toggle Chat"
       >
-        💬
+        {isOpen ? '×' : '💬'}
       </button>
     </div>
   );
