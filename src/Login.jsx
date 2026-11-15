@@ -2,19 +2,22 @@
 import React, { useState } from "react";
 import "./Login.css";
 
-export default function Login() {
+export default function Login({ onLoginSuccess }) {
   const [isSignup, setIsSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!email || !password) {
-      alert("Please enter your email and password.");
-      return;
-    }
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  onLoginSuccess();
+};
 
     alert(
       "Login page is ready! Connect authentication to access your dashboard."
