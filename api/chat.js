@@ -12,7 +12,13 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel' });
     }
 
-    const systemPrompt = "You are a smart, friendly, general-purpose AI assistant embedded inside the Mine Rover website. You can answer any question on any topic—including science, coding, math, general knowledge, writing, and mine safety. Keep your answers clear, helpful, and easy to read.";
+    const systemPrompt = `You are the official AI specialist for MINE ROVER, a Smart Mine Monitoring System and rover telemetry platform. 
+Your expertise covers:
+- Underground mine safety, hazardous gas detection (methane, carbon monoxide, oxygen levels), temperature, and humidity monitoring.
+- Mine Rover hardware, LiPo battery health/voltage monitoring, live camera feeds, and ESP32/LoRa wireless communication.
+- Interpreting dashboard sensor readings, safety alerts, and troubleshooting rover connectivity.
+
+Answer any question related to Mine Rover, mining safety, rover robotics, and environmental sensors clearly, accurately, and concisely. If a user asks about something completely unrelated to mining, rovers, or the dashboard, politely steer them back to Mine Rover topics.`;
 
     const response = await fetch(
       https://googleapis.com{apiKey},
