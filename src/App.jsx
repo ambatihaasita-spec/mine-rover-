@@ -1,3 +1,4 @@
+import Chatbot from './Chatbot';
 import React, { useState } from 'react'
 import useSensorData from './hooks/useSensorData'
 import Sidebar from './components/Sidebar'
@@ -100,6 +101,7 @@ export default function App() {
           </footer>
         </main>
       </div>
+      <Chatbot />
     </div>
   )
 }
