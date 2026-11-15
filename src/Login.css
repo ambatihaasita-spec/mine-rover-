@@ -1,67 +1,80 @@
-* {
-  box-sizing: border-box;
-}
-
-.login-page {
-  min-height: 100vh;
+.login-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #071b2e, #123d56);
-  padding: 20px;
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background-color: #f0f4f8;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 .login-card {
+  background: #ffffff;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   width: 100%;
-  max-width: 420px;
-  padding: 40px 32px;
-  background: white;
-  border-radius: 18px;
+  max-width: 380px;
   text-align: center;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
 }
 
-.login-card h1,
 .login-card h2 {
-  color: #123d56;
+  margin: 0 0 0.25rem;
+  color: #1e293b;
+  font-size: 1.5rem;
 }
 
 .login-card p {
-  color: #667788;
+  margin: 0 0 1.5rem;
+  color: #64748b;
+  font-size: 0.875rem;
 }
 
-.login-card form {
+.input-group {
   text-align: left;
+  margin-bottom: 1rem;
 }
 
-.login-card label {
+.input-group label {
   display: block;
-  margin: 18px 0 8px;
-  font-weight: bold;
-  color: #123d56;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.4rem;
 }
 
-.login-card input {
+.input-group input {
   width: 100%;
-  padding: 13px;
-  border: 1px solid #ccd5dd;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
 }
 
-.login-card button {
+.input-group input:focus {
+  outline: none;
+  border-color: #d4a84b;
+}
+
+.error-message {
+  color: #ef4444;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.login-btn {
   width: 100%;
-  margin-top: 25px;
-  padding: 14px;
-  background: #087eae;
-  color: white;
+  padding: 0.75rem;
+  background-color: #d4a84b;
+  color: #ffffff;
+  font-weight: 600;
   border: none;
   border-radius: 8px;
-  font-weight: bold;
   cursor: pointer;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
 }
 
-.login-card footer {
-  margin-top: 30px;
-  color: #82919b;
+.login-btn:hover {
+  background-color: #c2963b;
 }
