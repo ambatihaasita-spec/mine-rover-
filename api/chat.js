@@ -35,7 +35,7 @@ Answer concisely and accurately, focused only on Mine Rover, mining safety, rove
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: [{ parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 800 }
+        generationConfig: { temperature: 0.4, maxOutputTokens: 400 }
       })
     });
 
