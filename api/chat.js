@@ -23,7 +23,7 @@ Your expertise covers:
 
 Answer concisely and accurately, focused only on Mine Rover, mining safety, rover robotics, sensors, ESP32/LoRa, and dashboard data. Keep replies short and to the point. If a user asks about something unrelated, politely steer them back to Mine Rover topics.`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
 
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
