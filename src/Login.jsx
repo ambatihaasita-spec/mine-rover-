@@ -9,24 +9,22 @@ export default function Login({ onLoginSuccess }) {
   const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!email || !password) {
-    alert("Please enter your email and password.");
-    return;
-  }
-
-  onLoginSuccess();
-};
+    if (!email || !password) {
+      alert("Please enter your email and password.");
+      return;
+    }
 
     alert(
       "Login page is ready! Connect authentication to access your dashboard."
     );
+
+    onLoginSuccess();
   };
 
   return (
     <div className="mine-login">
-
       <nav className="login-nav">
         <div className="brand">
           <span className="brand-icon">🚜</span>
@@ -41,7 +39,6 @@ export default function Login({ onLoginSuccess }) {
       </nav>
 
       <main className="login-layout">
-
         <section className="hero-section">
           <p className="eyebrow">SMART MINING TECHNOLOGY</p>
 
@@ -84,7 +81,6 @@ export default function Login({ onLoginSuccess }) {
         </section>
 
         <section className="login-card">
-
           <div className="card-logo">🚜</div>
 
           <h2>{isSignup ? "Create Account" : "Welcome Back!"}</h2>
@@ -96,7 +92,6 @@ export default function Login({ onLoginSuccess }) {
           </p>
 
           <form onSubmit={handleSubmit}>
-
             {isSignup && (
               <input
                 type="text"
@@ -143,7 +138,6 @@ export default function Login({ onLoginSuccess }) {
             <button type="submit" className="login-button">
               {isSignup ? "Sign Up →" : "Login →"}
             </button>
-
           </form>
 
           <div className="or-divider">
@@ -172,15 +166,12 @@ export default function Login({ onLoginSuccess }) {
               {isSignup ? "Login" : "Sign Up"}
             </button>
           </p>
-
         </section>
-
       </main>
 
       <footer className="login-footer">
         MINE ROVER © 2026 | SMARTER MINING, SAFER FUTURE
       </footer>
-
     </div>
   );
 }
