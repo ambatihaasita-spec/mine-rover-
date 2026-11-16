@@ -1,3 +1,4 @@
+
 {
   "name": "mind-rover-dashboard",
   "private": true,
@@ -12,7 +13,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.12.7",
-    "lucide-react": "^0.447.0"
+    "lucide-react": "^0.447.0",
+    "firebase": "^11.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
