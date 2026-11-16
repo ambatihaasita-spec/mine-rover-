@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "./Login.css";
 
 import {
@@ -7,14 +7,12 @@ import {
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
-  GoogleAuthProvider,
   signInWithRedirect,
-  getRedirectResult,
   reload,
   signOut
 } from "firebase/auth";
 
-import { auth } from "./firebase";
+import { auth, authReady, googleProvider } from "./firebase";
 
 export default function Login({ onLoginSuccess }) {
   const [isSignup, setIsSignup] = useState(false);
@@ -24,43 +22,16 @@ export default function Login({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Handle Google login redirect when user returns
-  useEffect(() => {
-    let mounted = true;
-
-    getRedirectResult(auth)
-      .then((result) => {
-        if (mounted && result?.user) {
-          onLoginSuccess(result.user);
-        }
-      })
-      .catch((error) => {
-        if (mounted) {
-          setMessage(
-            error.code === "auth/unauthorized-domain"
-              ? "This website domain is not authorized in Firebase."
-              : error.message || "Google sign-in failed."
-          );
-        }
-      })
-      .finally(() => {
-        if (mounted) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [onLoginSuccess]);
-
   // Email login and signup
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setMessage("");
     setLoading(true);
 
     try {
+      await authReady;
+
       if (isSignup) {
         const result = await createUserWithEmailAndPassword(
           auth,
@@ -102,22 +73,16 @@ export default function Login({ onLoginSuccess }) {
       const errors = {
         "auth/email-already-in-use":
           "This email already has an account. Please log in.",
-
         "auth/invalid-email":
           "Please enter a valid email address.",
-
         "auth/weak-password":
           "Password must contain at least 6 characters.",
-
         "auth/invalid-credential":
           "Incorrect email or password.",
-
         "auth/user-not-found":
           "No account found with this email.",
-
         "auth/wrong-password":
           "Incorrect password.",
-
         "auth/unauthorized-domain":
           "This website domain is not authorized in Firebase."
       };
@@ -132,19 +97,15 @@ export default function Login({ onLoginSuccess }) {
     }
   };
 
-  // Google login using redirect instead of popup
+  // Google login using redirect
   const handleGoogleLogin = async () => {
     setMessage("");
     setLoading(true);
 
     try {
-      const provider = new GoogleAuthProvider();
+      await authReady;
 
-      provider.setCustomParameters({
-        prompt: "select_account"
-      });
-
-      await signInWithRedirect(auth, provider);
+      await signInWithRedirect(auth, googleProvider);
 
     } catch (error) {
       setMessage(
@@ -168,6 +129,8 @@ export default function Login({ onLoginSuccess }) {
     setMessage("");
 
     try {
+      await authReady;
+
       await sendPasswordResetEmail(auth, email);
 
       setMessage(
