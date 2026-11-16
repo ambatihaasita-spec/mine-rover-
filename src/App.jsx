@@ -2,8 +2,15 @@
 import Chatbot from './Chatbot';
 import Login from './Login';
 import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged, reload, signOut } from 'firebase/auth';
-import { auth } from './firebase';
+
+import {
+  onAuthStateChanged,
+  reload,
+  signOut,
+  getRedirectResult
+} from 'firebase/auth';
+
+import { auth, authReady } from './firebase';
 
 import useSensorData from './hooks/useSensorData';
 import Sidebar from './components/Sidebar';
@@ -28,6 +35,7 @@ function DashboardView({ data }) {
     <>
       <section>
         <p className="section-title">Sensor Readings</p>
+
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4,1fr)',
@@ -36,18 +44,25 @@ function DashboardView({ data }) {
           <GasCard value={data.gas} isDemo={data.isDemo} />
           <TempCard value={data.temp} isDemo={data.isDemo} />
           <HumidityCard value={data.humidity} isDemo={data.isDemo} />
-          <BatteryCard battery={data.battery} voltage={data.voltage} isDemo={data.isDemo} />
+          <BatteryCard
+            battery={data.battery}
+            voltage={data.voltage}
+            isDemo={data.isDemo}
+          />
         </div>
       </section>
 
       <section>
         <p className="section-title">Camera &amp; Connectivity</p>
+
         <div style={{
           display: 'grid',
           gridTemplateColumns: '2fr 1fr',
           gap: '14px'
         }}>
-          <CameraFeed esp32Connected={data.esp32Connected} />
+          <CameraFeed
+            esp32Connected={data.esp32Connected}
+          />
 
           <div style={{
             display: 'flex',
@@ -71,18 +86,37 @@ function DashboardView({ data }) {
               </p>
 
               {[
-                { label: 'Gas', value: `${Math.round(data.gas)} ppm`, color: '#06b6d4' },
-                { label: 'Temperature', value: `${data.temp.toFixed(1)} °C`, color: '#f97316' },
-                { label: 'Humidity', value: `${data.humidity.toFixed(1)} %`, color: '#8b5cf6' },
-                { label: 'Battery', value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`, color: '#10b981' },
+                {
+                  label: 'Gas',
+                  value: `${Math.round(data.gas)} ppm`,
+                  color: '#06b6d4'
+                },
+                {
+                  label: 'Temperature',
+                  value: `${data.temp.toFixed(1)} °C`,
+                  color: '#f97316'
+                },
+                {
+                  label: 'Humidity',
+                  value: `${data.humidity.toFixed(1)} %`,
+                  color: '#8b5cf6'
+                },
+                {
+                  label: 'Battery',
+                  value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`,
+                  color: '#10b981'
+                }
               ].map(item => (
-                <div key={item.label} style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '8px 0',
-                  borderBottom: '1px solid #e8edf4',
-                }}>
+                <div
+                  key={item.label}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '8px 0',
+                    borderBottom: '1px solid #e8edf4'
+                  }}
+                >
                   <span style={{
                     fontSize: '0.78rem',
                     color: '#5a6578'
@@ -116,6 +150,7 @@ function DashboardView({ data }) {
                   background: '#d4a84b',
                   display: 'inline-block'
                 }} />
+
                 Updates every 2 seconds
               </p>
             </div>
@@ -128,14 +163,26 @@ function DashboardView({ data }) {
   );
 }
 
+// Dashboard page router
 function PageRouter({ activeNav, data }) {
   switch (activeNav) {
-    case 'gas': return <GasPage data={data} />;
-    case 'climate': return <ClimatePage data={data} />;
-    case 'camera': return <CameraPage data={data} />;
-    case 'battery': return <BatteryPage data={data} />;
-    case 'graphs': return <GraphsPage data={data} />;
-    default: return <DashboardView data={data} />;
+    case 'gas':
+      return <GasPage data={data} />;
+
+    case 'climate':
+      return <ClimatePage data={data} />;
+
+    case 'camera':
+      return <CameraPage data={data} />;
+
+    case 'battery':
+      return <BatteryPage data={data} />;
+
+    case 'graphs':
+      return <GraphsPage data={data} />;
+
+    default:
+      return <DashboardView data={data} />;
   }
 }
 
@@ -147,39 +194,99 @@ export default function App() {
   const data = useSensorData(2000);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setIsLoggedIn(false);
-        setAuthLoading(false);
-        return;
-      }
+    let active = true;
+    let unsubscribe = null;
 
+    const initializeAuth = async () => {
       try {
-        await reload(user);
+        // Wait until Firebase persistence is ready
+        await authReady;
 
-        const isGoogleUser = user.providerData.some(
-          provider => provider.providerId === 'google.com'
-        );
-
-        if (isGoogleUser || user.emailVerified) {
-          setIsLoggedIn(true);
-        } else {
-          await signOut(auth);
-          setIsLoggedIn(false);
+        // Process Google redirect result
+        try {
+          await getRedirectResult(auth);
+        } catch (error) {
+          console.error(
+            'Google redirect result error:',
+            error.code,
+            error.message
+          );
         }
 
+        if (!active) return;
+
+        // Listen for Firebase login state
+        unsubscribe = onAuthStateChanged(
+          auth,
+          async (user) => {
+            if (!active) return;
+
+            if (!user) {
+              setIsLoggedIn(false);
+              setAuthLoading(false);
+              return;
+            }
+
+            try {
+              await reload(user);
+
+              if (!active) return;
+
+              const isGoogleUser = user.providerData.some(
+                provider =>
+                  provider.providerId === 'google.com'
+              );
+
+              if (isGoogleUser || user.emailVerified) {
+                setIsLoggedIn(true);
+              } else {
+                await signOut(auth);
+                setIsLoggedIn(false);
+              }
+
+            } catch (error) {
+              console.error(
+                'Authentication check failed:',
+                error
+              );
+
+              if (active) {
+                setIsLoggedIn(false);
+              }
+
+            } finally {
+              if (active) {
+                setAuthLoading(false);
+              }
+            }
+          }
+        );
+
       } catch (error) {
-        console.error('Authentication check failed:', error);
-        setIsLoggedIn(false);
+        console.error(
+          'Firebase initialization failed:',
+          error
+        );
 
-      } finally {
-        setAuthLoading(false);
+        if (active) {
+          setIsLoggedIn(false);
+          setAuthLoading(false);
+        }
       }
-    });
+    };
 
-    return () => unsubscribe();
+    initializeAuth();
+
+    return () => {
+      active = false;
+
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
   }, []);
 
+  // Authentication loading screen
   if (authLoading) {
     return (
       <div style={{
@@ -196,17 +303,26 @@ export default function App() {
     );
   }
 
+  // Login page
   if (!isLoggedIn) {
-    return <Login onLoginSuccess={() => setIsLoggedIn(true)} />;
+    return (
+      <Login
+        onLoginSuccess={() => setIsLoggedIn(true)}
+      />
+    );
   }
 
+  // Main dashboard
   return (
     <div style={{
       display: 'flex',
       minHeight: '100vh',
       background: '#f0f4f8'
     }}>
-      <Sidebar active={activeNav} onSelect={setActiveNav} />
+      <Sidebar
+        active={activeNav}
+        onSelect={setActiveNav}
+      />
 
       <div style={{
         display: 'flex',
@@ -214,7 +330,10 @@ export default function App() {
         flex: 1,
         minWidth: 0
       }}>
-        <Header lastUpdated={data.lastUpdated} isDemo={data.isDemo} />
+        <Header
+          lastUpdated={data.lastUpdated}
+          isDemo={data.isDemo}
+        />
 
         <main style={{
           flex: 1,
@@ -230,7 +349,10 @@ export default function App() {
             humidity={data.humidity}
           />
 
-          <PageRouter activeNav={activeNav} data={data} />
+          <PageRouter
+            activeNav={activeNav}
+            data={data}
+          />
 
           <footer style={{
             textAlign: 'center',
@@ -239,7 +361,9 @@ export default function App() {
             paddingTop: '16px',
             borderTop: '1px solid #e2e8f0'
           }}>
-            MINE ROVER – Smart Mine Monitoring System &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
+            MINE ROVER – Smart Mine Monitoring System
+            &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
+
             <span style={{
               color: '#d4a84b',
               opacity: 0.7
