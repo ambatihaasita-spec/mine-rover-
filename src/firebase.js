@@ -4,11 +4,12 @@ import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   GoogleAuthProvider
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCGxmiXhBkoARLdNYISH_OHky2FwN-bTxE",
+  apiKey: "AIzaSyCGxmiXhBKoARLdNYISH_OHky2FwN-bTxE",
   authDomain: "mine-rover.firebaseapp.com",
   projectId: "mine-rover",
   storageBucket: "mine-rover.firebasestorage.app",
@@ -19,7 +20,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = initializeAuth(app, {
-  persistence: browserLocalPersistence
+  persistence: browserLocalPersistence,
+  popupRedirectResolver: browserPopupRedirectResolver
 });
 
 export const authReady = Promise.resolve(auth);
