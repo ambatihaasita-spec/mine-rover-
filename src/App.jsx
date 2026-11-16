@@ -6,8 +6,7 @@ import React, { useState, useEffect } from 'react';
 import {
   onAuthStateChanged,
   reload,
-  signOut,
-  getRedirectResult
+  signOut
 } from 'firebase/auth';
 
 import { auth, authReady } from './firebase';
@@ -193,30 +192,17 @@ export default function App() {
 
   const data = useSensorData(2000);
 
+  // Firebase authentication
   useEffect(() => {
     let active = true;
-    let unsubscribe = null;
 
     const initializeAuth = async () => {
       try {
-        // Wait until Firebase persistence is ready
         await authReady;
-
-        // Process Google redirect result
-        try {
-          await getRedirectResult(auth);
-        } catch (error) {
-          console.error(
-            'Google redirect result error:',
-            error.code,
-            error.message
-          );
-        }
 
         if (!active) return;
 
-        // Listen for Firebase login state
-        unsubscribe = onAuthStateChanged(
+        const unsubscribe = onAuthStateChanged(
           auth,
           async (user) => {
             if (!active) return;
@@ -262,6 +248,8 @@ export default function App() {
           }
         );
 
+        return unsubscribe;
+
       } catch (error) {
         console.error(
           'Firebase initialization failed:',
@@ -275,13 +263,17 @@ export default function App() {
       }
     };
 
-    initializeAuth();
+    let unsubscribeAuth;
+
+    initializeAuth().then((unsubscribe) => {
+      unsubscribeAuth = unsubscribe;
+    });
 
     return () => {
       active = false;
 
-      if (unsubscribe) {
-        unsubscribe();
+      if (unsubscribeAuth) {
+        unsubscribeAuth();
       }
     };
   }, []);
