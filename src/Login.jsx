@@ -8,7 +8,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithRedirect,
-  reload,
+ 
   signOut
 } from "firebase/auth";
 
@@ -55,7 +55,7 @@ export default function Login({ onLoginSuccess }) {
           password
         );
 
-        await reload(result.user);
+        await result.user.reload();
 
         if (!result.user.emailVerified) {
           await signOut(auth);
