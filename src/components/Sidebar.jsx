@@ -6,7 +6,7 @@ const NAV = [
   { id: 'climate',   label: 'Climate',     icon: '◎', color: '#8b5cf6' },
   { id: 'camera',    label: 'Camera',      icon: '▣', color: '#3b82f6' },
   { id: 'battery',   label: 'Battery',     icon: '▤', color: '#10b981' },
-  { id: 'graphs',    label: 'Live Graphs', icon: '◫', color: '#f97316' },
+  { id: 'graphs',    label: 'Analytics', icon: '◫', color: '#f97316' },
 ]
 
 export default function Sidebar({ active, onSelect }) {
