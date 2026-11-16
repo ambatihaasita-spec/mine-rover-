@@ -1,372 +1,384 @@
 
-import Chatbot from './Chatbot';
-import Login from './Login';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
+import "./Login.css";
 
 import {
-  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithRedirect,
+  getRedirectResult,
   reload,
   signOut
-} from 'firebase/auth';
+} from "firebase/auth";
 
-import { auth, authReady } from './firebase';
+import { auth, authReady, googleProvider } from "./firebase";
 
-import useSensorData from './hooks/useSensorData';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
-import AlertBanner from './components/AlertBanner';
-import GasCard from './components/sensors/GasCard';
-import TempCard from './components/sensors/TempCard';
-import HumidityCard from './components/sensors/HumidityCard';
-import BatteryCard from './components/sensors/BatteryCard';
-import SensorGraphs from './components/SensorGraphs';
-import CameraFeed from './components/CameraFeed';
-import ConnectionStatus from './components/ConnectionStatus';
-import GasPage from './components/pages/GasPage';
-import ClimatePage from './components/pages/ClimatePage';
-import CameraPage from './components/pages/CameraPage';
-import BatteryPage from './components/pages/BatteryPage';
-import GraphsPage from './components/pages/GraphsPage';
+export default function Login({ onLoginSuccess }) {
+  const [isSignup, setIsSignup] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-// Dashboard overview
-function DashboardView({ data }) {
-  return (
-    <>
-      <section>
-        <p className="section-title">Sensor Readings</p>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4,1fr)',
-          gap: '14px'
-        }}>
-          <GasCard value={data.gas} isDemo={data.isDemo} />
-          <TempCard value={data.temp} isDemo={data.isDemo} />
-          <HumidityCard value={data.humidity} isDemo={data.isDemo} />
-          <BatteryCard
-            battery={data.battery}
-            voltage={data.voltage}
-            isDemo={data.isDemo}
-          />
-        </div>
-      </section>
-
-      <section>
-        <p className="section-title">Camera &amp; Connectivity</p>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '14px'
-        }}>
-          <CameraFeed
-            esp32Connected={data.esp32Connected}
-          />
-
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px'
-          }}>
-            <ConnectionStatus
-              esp32Connected={data.esp32Connected}
-              loraConnected={data.loraConnected}
-              isDemo={data.isDemo}
-            />
-
-            <div className="card" style={{
-              padding: '18px 20px',
-              flex: 1
-            }}>
-              <p className="section-title" style={{
-                marginBottom: '12px'
-              }}>
-                Live Summary
-              </p>
-
-              {[
-                {
-                  label: 'Gas',
-                  value: `${Math.round(data.gas)} ppm`,
-                  color: '#06b6d4'
-                },
-                {
-                  label: 'Temperature',
-                  value: `${data.temp.toFixed(1)} °C`,
-                  color: '#f97316'
-                },
-                {
-                  label: 'Humidity',
-                  value: `${data.humidity.toFixed(1)} %`,
-                  color: '#8b5cf6'
-                },
-                {
-                  label: 'Battery',
-                  value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`,
-                  color: '#10b981'
-                }
-              ].map(item => (
-                <div
-                  key={item.label}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '8px 0',
-                    borderBottom: '1px solid #e8edf4'
-                  }}
-                >
-                  <span style={{
-                    fontSize: '0.78rem',
-                    color: '#5a6578'
-                  }}>
-                    {item.label}
-                  </span>
-
-                  <span style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
-                    fontFamily: 'JetBrains Mono, monospace',
-                    color: item.color
-                  }}>
-                    {item.value}
-                  </span>
-                </div>
-              ))}
-
-              <p style={{
-                fontSize: '0.62rem',
-                color: '#4a5568',
-                marginTop: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}>
-                <span className="dot-live" style={{
-                  width: '5px',
-                  height: '5px',
-                  borderRadius: '50%',
-                  background: '#d4a84b',
-                  display: 'inline-block'
-                }} />
-
-                Updates every 2 seconds
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <SensorGraphs history={data.history} />
-    </>
-  );
-}
-
-// Dashboard page router
-function PageRouter({ activeNav, data }) {
-  switch (activeNav) {
-    case 'gas':
-      return <GasPage data={data} />;
-
-    case 'climate':
-      return <ClimatePage data={data} />;
-
-    case 'camera':
-      return <CameraPage data={data} />;
-
-    case 'battery':
-      return <BatteryPage data={data} />;
-
-    case 'graphs':
-      return <GraphsPage data={data} />;
-
-    default:
-      return <DashboardView data={data} />;
-  }
-}
-
-export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [activeNav, setActiveNav] = useState('dashboard');
-
-  const data = useSensorData(2000);
-
-  // Firebase authentication
+  // Handle Google redirect result
   useEffect(() => {
     let active = true;
 
-    const initializeAuth = async () => {
+    const checkGoogleRedirect = async () => {
       try {
         await authReady;
 
-        if (!active) return;
+        const result = await getRedirectResult(auth);
 
-        const unsubscribe = onAuthStateChanged(
-          auth,
-          async (user) => {
-            if (!active) return;
-
-            if (!user) {
-              setIsLoggedIn(false);
-              setAuthLoading(false);
-              return;
-            }
-
-            try {
-              await reload(user);
-
-              if (!active) return;
-
-              const isGoogleUser = user.providerData.some(
-                provider =>
-                  provider.providerId === 'google.com'
-              );
-
-              if (isGoogleUser || user.emailVerified) {
-                setIsLoggedIn(true);
-              } else {
-                await signOut(auth);
-                setIsLoggedIn(false);
-              }
-
-            } catch (error) {
-              console.error(
-                'Authentication check failed:',
-                error
-              );
-
-              if (active) {
-                setIsLoggedIn(false);
-              }
-
-            } finally {
-              if (active) {
-                setAuthLoading(false);
-              }
-            }
-          }
-        );
-
-        return unsubscribe;
-
+        if (active && result?.user) {
+          onLoginSuccess(result.user);
+        }
       } catch (error) {
-        console.error(
-          'Firebase initialization failed:',
-          error
-        );
+        console.error("Google redirect error:", error);
 
         if (active) {
-          setIsLoggedIn(false);
-          setAuthLoading(false);
+          setMessage(
+            error.message || "Google sign-in failed."
+          );
         }
       }
     };
 
-    let unsubscribeAuth;
-
-    initializeAuth().then((unsubscribe) => {
-      unsubscribeAuth = unsubscribe;
-    });
+    checkGoogleRedirect();
 
     return () => {
       active = false;
-
-      if (unsubscribeAuth) {
-        unsubscribeAuth();
-      }
     };
-  }, []);
+  }, [onLoginSuccess]);
 
-  // Authentication loading screen
-  if (authLoading) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#f0f4f8',
-        color: '#475569',
-        fontFamily: 'Arial, sans-serif'
-      }}>
-        Checking login...
-      </div>
-    );
-  }
+  // Email login and signup
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  // Login page
-  if (!isLoggedIn) {
-    return (
-      <Login
-        onLoginSuccess={() => setIsLoggedIn(true)}
-      />
-    );
-  }
+    setMessage("");
+    setLoading(true);
 
-  // Main dashboard
+    try {
+      await authReady;
+
+      if (isSignup) {
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        await sendEmailVerification(result.user);
+        await signOut(auth);
+
+        setMessage(
+          "Account created! Please check your email and verify your account before logging in."
+        );
+
+        setIsSignup(false);
+        setPassword("");
+      } else {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        await reload(result.user);
+
+        if (!result.user.emailVerified) {
+          await signOut(auth);
+
+          setMessage(
+            "Please verify your email before accessing your dashboard. Check your inbox."
+          );
+
+          return;
+        }
+
+        onLoginSuccess(result.user);
+      }
+    } catch (error) {
+      const errors = {
+        "auth/email-already-in-use":
+          "This email already has an account. Please log in.",
+        "auth/invalid-email":
+          "Please enter a valid email address.",
+        "auth/weak-password":
+          "Password must contain at least 6 characters.",
+        "auth/invalid-credential":
+          "Incorrect email or password.",
+        "auth/user-not-found":
+          "No account found with this email.",
+        "auth/wrong-password":
+          "Incorrect password.",
+        "auth/unauthorized-domain":
+          "This website domain is not authorized in Firebase."
+      };
+
+      setMessage(
+        errors[error.code] ||
+        error.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Google login using redirect
+  const handleGoogleLogin = async () => {
+    setMessage("");
+    setLoading(true);
+
+    try {
+      await authReady;
+
+      await signInWithRedirect(auth, googleProvider);
+
+    } catch (error) {
+      console.error("Google login error:", error);
+
+      setMessage(
+        error.code === "auth/unauthorized-domain"
+          ? "This website domain is not authorized in Firebase."
+          : error.message || "Google sign-in failed."
+      );
+
+      setLoading(false);
+    }
+  };
+
+  // Forgot password
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setMessage("Enter your email address first.");
+      return;
+    }
+
+    setLoading(true);
+    setMessage("");
+
+    try {
+      await authReady;
+
+      await sendPasswordResetEmail(auth, email);
+
+      setMessage(
+        "Password reset email sent. Check your inbox."
+      );
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div style={{
-      display: 'flex',
-      minHeight: '100vh',
-      background: '#f0f4f8'
-    }}>
-      <Sidebar
-        active={activeNav}
-        onSelect={setActiveNav}
-      />
+    <div className="mine-login">
 
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        flex: 1,
-        minWidth: 0
-      }}>
-        <Header
-          lastUpdated={data.lastUpdated}
-          isDemo={data.isDemo}
-        />
+      <nav className="login-nav">
+        <div className="brand">
+          <span className="brand-icon">🚜</span>
+          <span>Mine <b>Rover</b></span>
+        </div>
 
-        <main style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: '28px 32px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '28px'
-        }}>
-          <AlertBanner
-            gas={data.gas}
-            temp={data.temp}
-            humidity={data.humidity}
-          />
+        <div className="nav-links">
+          <span>Explore</span>
+          <span>Monitor</span>
+          <span>Stay Safe</span>
+        </div>
+      </nav>
 
-          <PageRouter
-            activeNav={activeNav}
-            data={data}
-          />
+      <main className="login-layout">
 
-          <footer style={{
-            textAlign: 'center',
-            fontSize: '0.65rem',
-            color: '#8896aa',
-            paddingTop: '16px',
-            borderTop: '1px solid #e2e8f0'
-          }}>
-            MINE ROVER – Smart Mine Monitoring System
-            &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
+        <section className="hero-section">
 
-            <span style={{
-              color: '#d4a84b',
-              opacity: 0.7
-            }}>
-              Demo data active
-            </span>
-          </footer>
-        </main>
-      </div>
+          <p className="eyebrow">
+            SMART MINING TECHNOLOGY
+          </p>
 
-      <Chatbot />
+          <h1>
+            Mine <span>Rover</span>
+          </h1>
+
+          <h2>
+            Smarter Monitoring.<br />
+            Safer Mines.
+          </h2>
+
+          <p className="hero-description">
+            Real-time surveillance and intelligent alerts
+            for a safer mining environment.
+          </p>
+
+          <div className="rover-illustration">
+            <div className="rover-glow"></div>
+            <div className="rover-emoji">🤖</div>
+
+            <div className="rover-caption">
+              AUTONOMOUS MINE MONITORING
+            </div>
+          </div>
+
+          <div className="features">
+
+            <div>
+              <span>🛡️</span>
+              <p>Detect Hazards</p>
+            </div>
+
+            <div>
+              <span>📊</span>
+              <p>Monitor Environment</p>
+            </div>
+
+            <div>
+              <span>📡</span>
+              <p>Stay Connected</p>
+            </div>
+
+          </div>
+        </section>
+
+        <section className="login-card">
+
+          <div className="card-logo">🚜</div>
+
+          <h2>
+            {isSignup ? "Create Account" : "Welcome Back!"}
+          </h2>
+
+          <p className="card-subtitle">
+            {isSignup
+              ? "Join the Mine Rover monitoring system"
+              : "Login to access your Mine Rover dashboard"}
+          </p>
+
+          <form onSubmit={handleSubmit}>
+
+            {isSignup && (
+              <input
+                type="text"
+                placeholder="Full Name"
+                className="login-input"
+                required
+              />
+            )}
+
+            <input
+              type="email"
+              placeholder="Email Address"
+              className="login-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <div className="password-wrapper">
+
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                className="password-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+
+              <button
+                type="button"
+                className="eye-button"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+
+            </div>
+
+            {!isSignup && (
+              <div className="forgot-password">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                >
+                  Forgot Password?
+                </button>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading
+                ? "Please wait..."
+                : isSignup
+                ? "Sign Up →"
+                : "Login →"}
+            </button>
+
+          </form>
+
+          {message && (
+            <p
+              style={{
+                color: "#d97706",
+                fontSize: "13px",
+                marginTop: "12px",
+                textAlign: "center"
+              }}
+            >
+              {message}
+            </p>
+          )}
+
+          <div className="or-divider">
+            <span></span> OR <span></span>
+          </div>
+
+          <button
+            className="google-button"
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+          >
+            <b>G</b> Continue with Google
+          </button>
+
+          <p className="signup-text">
+
+            {isSignup
+              ? "Already have an account?"
+              : "Don't have an account?"}
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignup(!isSignup);
+                setMessage("");
+                setPassword("");
+              }}
+            >
+              {isSignup ? "Login" : "Sign Up"}
+            </button>
+
+          </p>
+
+        </section>
+
+      </main>
+
+      <footer className="login-footer">
+        MINE ROVER © 2026 | SMARTER MINING, SAFER FUTURE
+      </footer>
+
     </div>
   );
 }
