@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Login.css";
 
 import {
@@ -8,12 +8,13 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   reload,
   signOut
 } from "firebase/auth";
 
-import { auth, googleProvider } from "./firebase";
+import { auth } from "./firebase";
 
 export default function Login({ onLoginSuccess }) {
   const [isSignup, setIsSignup] = useState(false);
@@ -23,6 +24,37 @@ export default function Login({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Handle Google login redirect when user returns
+  useEffect(() => {
+    let mounted = true;
+
+    getRedirectResult(auth)
+      .then((result) => {
+        if (mounted && result?.user) {
+          onLoginSuccess(result.user);
+        }
+      })
+      .catch((error) => {
+        if (mounted) {
+          setMessage(
+            error.code === "auth/unauthorized-domain"
+              ? "This website domain is not authorized in Firebase."
+              : error.message || "Google sign-in failed."
+          );
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [onLoginSuccess]);
+
+  // Email login and signup
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -56,9 +88,11 @@ export default function Login({ onLoginSuccess }) {
 
         if (!result.user.emailVerified) {
           await signOut(auth);
+
           setMessage(
             "Please verify your email before accessing your dashboard. Check your inbox."
           );
+
           return;
         }
 
@@ -66,15 +100,26 @@ export default function Login({ onLoginSuccess }) {
       }
     } catch (error) {
       const errors = {
-        "auth/email-already-in-use": "This email already has an account. Please log in.",
-        "auth/invalid-email": "Please enter a valid email address.",
-        "auth/weak-password": "Password must contain at least 6 characters.",
-        "auth/invalid-credential": "Incorrect email or password.",
-        "auth/user-not-found": "No account found with this email.",
-        "auth/wrong-password": "Incorrect password.",
-        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
-        "auth/popup-blocked": "Please allow popups and try again.",
-        "auth/unauthorized-domain": "This website domain is not authorized in Firebase."
+        "auth/email-already-in-use":
+          "This email already has an account. Please log in.",
+
+        "auth/invalid-email":
+          "Please enter a valid email address.",
+
+        "auth/weak-password":
+          "Password must contain at least 6 characters.",
+
+        "auth/invalid-credential":
+          "Incorrect email or password.",
+
+        "auth/user-not-found":
+          "No account found with this email.",
+
+        "auth/wrong-password":
+          "Incorrect password.",
+
+        "auth/unauthorized-domain":
+          "This website domain is not authorized in Firebase."
       };
 
       setMessage(
@@ -87,30 +132,32 @@ export default function Login({ onLoginSuccess }) {
     }
   };
 
+  // Google login using redirect instead of popup
   const handleGoogleLogin = async () => {
     setMessage("");
     setLoading(true);
 
     try {
       const provider = new GoogleAuthProvider();
+
       provider.setCustomParameters({
         prompt: "select_account"
       });
 
-      const result = await signInWithPopup(auth, provider);
+      await signInWithRedirect(auth, provider);
 
-      onLoginSuccess(result.user);
     } catch (error) {
       setMessage(
         error.code === "auth/unauthorized-domain"
           ? "This website domain is not authorized in Firebase."
           : error.message || "Google sign-in failed."
       );
-    } finally {
+
       setLoading(false);
     }
   };
 
+  // Forgot password
   const handleForgotPassword = async () => {
     if (!email) {
       setMessage("Enter your email address first.");
@@ -122,7 +169,10 @@ export default function Login({ onLoginSuccess }) {
 
     try {
       await sendPasswordResetEmail(auth, email);
-      setMessage("Password reset email sent. Check your inbox.");
+
+      setMessage(
+        "Password reset email sent. Check your inbox."
+      );
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -132,6 +182,7 @@ export default function Login({ onLoginSuccess }) {
 
   return (
     <div className="mine-login">
+
       <nav className="login-nav">
         <div className="brand">
           <span className="brand-icon">🚜</span>
@@ -146,8 +197,12 @@ export default function Login({ onLoginSuccess }) {
       </nav>
 
       <main className="login-layout">
+
         <section className="hero-section">
-          <p className="eyebrow">SMART MINING TECHNOLOGY</p>
+
+          <p className="eyebrow">
+            SMART MINING TECHNOLOGY
+          </p>
 
           <h1>
             Mine <span>Rover</span>
@@ -166,31 +221,39 @@ export default function Login({ onLoginSuccess }) {
           <div className="rover-illustration">
             <div className="rover-glow"></div>
             <div className="rover-emoji">🤖</div>
+
             <div className="rover-caption">
               AUTONOMOUS MINE MONITORING
             </div>
           </div>
 
           <div className="features">
+
             <div>
               <span>🛡️</span>
               <p>Detect Hazards</p>
             </div>
+
             <div>
               <span>📊</span>
               <p>Monitor Environment</p>
             </div>
+
             <div>
               <span>📡</span>
               <p>Stay Connected</p>
             </div>
+
           </div>
         </section>
 
         <section className="login-card">
+
           <div className="card-logo">🚜</div>
 
-          <h2>{isSignup ? "Create Account" : "Welcome Back!"}</h2>
+          <h2>
+            {isSignup ? "Create Account" : "Welcome Back!"}
+          </h2>
 
           <p className="card-subtitle">
             {isSignup
@@ -199,6 +262,7 @@ export default function Login({ onLoginSuccess }) {
           </p>
 
           <form onSubmit={handleSubmit}>
+
             {isSignup && (
               <input
                 type="text"
@@ -218,6 +282,7 @@ export default function Login({ onLoginSuccess }) {
             />
 
             <div className="password-wrapper">
+
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
@@ -235,6 +300,7 @@ export default function Login({ onLoginSuccess }) {
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
+
             </div>
 
             {!isSignup && (
@@ -242,6 +308,7 @@ export default function Login({ onLoginSuccess }) {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
+                  disabled={loading}
                 >
                   Forgot Password?
                 </button>
@@ -259,6 +326,7 @@ export default function Login({ onLoginSuccess }) {
                 ? "Sign Up →"
                 : "Login →"}
             </button>
+
           </form>
 
           {message && (
@@ -288,6 +356,7 @@ export default function Login({ onLoginSuccess }) {
           </button>
 
           <p className="signup-text">
+
             {isSignup
               ? "Already have an account?"
               : "Don't have an account?"}
@@ -302,13 +371,17 @@ export default function Login({ onLoginSuccess }) {
             >
               {isSignup ? "Login" : "Sign Up"}
             </button>
+
           </p>
+
         </section>
+
       </main>
 
       <footer className="login-footer">
         MINE ROVER © 2026 | SMARTER MINING, SAFER FUTURE
       </footer>
+
     </div>
   );
 }
