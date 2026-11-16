@@ -2,25 +2,132 @@
 import React, { useState } from "react";
 import "./Login.css";
 
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  GoogleAuthProvider,
+  signInWithPopup,
+  reload,
+  signOut
+} from "firebase/auth";
+
+import { auth, googleProvider } from "./firebase";
+
 export default function Login({ onLoginSuccess }) {
   const [isSignup, setIsSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
-    if (!email || !password) {
-      alert("Please enter your email and password.");
+    try {
+      if (isSignup) {
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        await sendEmailVerification(result.user);
+        await signOut(auth);
+
+        setMessage(
+          "Account created! Please check your email and verify your account before logging in."
+        );
+
+        setIsSignup(false);
+        setPassword("");
+      } else {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        await reload(result.user);
+
+        if (!result.user.emailVerified) {
+          await signOut(auth);
+          setMessage(
+            "Please verify your email before accessing your dashboard. Check your inbox."
+          );
+          return;
+        }
+
+        onLoginSuccess(result.user);
+      }
+    } catch (error) {
+      const errors = {
+        "auth/email-already-in-use": "This email already has an account. Please log in.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Password must contain at least 6 characters.",
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/user-not-found": "No account found with this email.",
+        "auth/wrong-password": "Incorrect password.",
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/popup-blocked": "Please allow popups and try again.",
+        "auth/unauthorized-domain": "This website domain is not authorized in Firebase."
+      };
+
+      setMessage(
+        errors[error.code] ||
+        error.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setMessage("");
+    setLoading(true);
+
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({
+        prompt: "select_account"
+      });
+
+      const result = await signInWithPopup(auth, provider);
+
+      onLoginSuccess(result.user);
+    } catch (error) {
+      setMessage(
+        error.code === "auth/unauthorized-domain"
+          ? "This website domain is not authorized in Firebase."
+          : error.message || "Google sign-in failed."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setMessage("Enter your email address first.");
       return;
     }
 
-    alert(
-      "Login page is ready! Connect authentication to access your dashboard."
-    );
+    setLoading(true);
+    setMessage("");
 
-    onLoginSuccess();
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setMessage("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -118,6 +225,7 @@ export default function Login({ onLoginSuccess }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={6}
               />
 
               <button
@@ -131,14 +239,40 @@ export default function Login({ onLoginSuccess }) {
 
             {!isSignup && (
               <div className="forgot-password">
-                <a href="#forgot">Forgot Password?</a>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                >
+                  Forgot Password?
+                </button>
               </div>
             )}
 
-            <button type="submit" className="login-button">
-              {isSignup ? "Sign Up →" : "Login →"}
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading
+                ? "Please wait..."
+                : isSignup
+                ? "Sign Up →"
+                : "Login →"}
             </button>
           </form>
+
+          {message && (
+            <p
+              style={{
+                color: "#d97706",
+                fontSize: "13px",
+                marginTop: "12px",
+                textAlign: "center"
+              }}
+            >
+              {message}
+            </p>
+          )}
 
           <div className="or-divider">
             <span></span> OR <span></span>
@@ -147,9 +281,8 @@ export default function Login({ onLoginSuccess }) {
           <button
             className="google-button"
             type="button"
-            onClick={() =>
-              alert("Google authentication needs to be configured.")
-            }
+            onClick={handleGoogleLogin}
+            disabled={loading}
           >
             <b>G</b> Continue with Google
           </button>
@@ -161,7 +294,11 @@ export default function Login({ onLoginSuccess }) {
 
             <button
               type="button"
-              onClick={() => setIsSignup(!isSignup)}
+              onClick={() => {
+                setIsSignup(!isSignup);
+                setMessage("");
+                setPassword("");
+              }}
             >
               {isSignup ? "Login" : "Sign Up"}
             </button>
