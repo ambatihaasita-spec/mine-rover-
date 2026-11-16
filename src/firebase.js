@@ -9,7 +9,7 @@ import {
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCGxmiXhBKoARLdNYISH_OHky2FwN-bTxE",
+  apiKey: "AIzaSyAQim8px5ioCTob0g5OrnVfl_Y_P6l_0Ts",
   authDomain: "mine-rover.firebaseapp.com",
   projectId: "mine-rover",
   storageBucket: "mine-rover.firebasestorage.app",
