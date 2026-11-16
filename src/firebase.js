@@ -2,10 +2,9 @@
 import { initializeApp } from "firebase/app";
 
 import {
-  getAuth,
-  GoogleAuthProvider,
-  setPersistence,
-  browserLocalPersistence
+  initializeAuth,
+  browserLocalPersistence,
+  GoogleAuthProvider
 } from "firebase/auth";
 
 const firebaseConfig = {
@@ -19,15 +18,12 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+export const auth = initializeAuth(app, {
+  persistence: browserLocalPersistence
+});
 
-// Keep authentication persistent across page redirects
-export const authReady = setPersistence(
-  auth,
-  browserLocalPersistence
-);
+export const authReady = Promise.resolve(auth);
 
-// Google provider
 export const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
