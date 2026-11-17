@@ -133,7 +133,7 @@ function DashboardView({ data }) {
                 color: "var(--muted-text)",
                 marginTop: "10px"
               }}>
-                ● Updates every 2 seconds
+                <span className="dot-live">●</span> Updates every 2 seconds
               </p>
             </div>
           </div>
@@ -169,20 +169,26 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [activeNav, setActiveNav] = useState("dashboard");
 
-  // Theme state
+  // Remember theme selection
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("mineRoverTheme") === "dark";
+    try {
+      return localStorage.getItem("mineRoverTheme") === "dark";
+    } catch {
+      return false;
+    }
   });
 
-  // Save theme and apply it
+  // Apply and save theme
   useEffect(() => {
-    localStorage.setItem(
-      "mineRoverTheme",
-      darkMode ? "dark" : "light"
-    );
+    const theme = darkMode ? "dark" : "light";
 
-    document.documentElement.dataset.theme =
-      darkMode ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+
+    try {
+      localStorage.setItem("mineRoverTheme", theme);
+    } catch (error) {
+      console.warn("Could not save theme preference", error);
+    }
   }, [darkMode]);
 
   const toggleDarkMode = () => {
@@ -191,7 +197,6 @@ export default function App() {
 
   const data = useSensorData(2000);
 
-  // Login callback
   const handleLoginSuccess = useCallback((user) => {
     if (user) {
       setIsLoggedIn(true);
@@ -242,7 +247,7 @@ export default function App() {
     };
   }, []);
 
-  // Loading screen
+  // Authentication loading
   if (authLoading) {
     return (
       <div style={{
@@ -250,8 +255,8 @@ export default function App() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: darkMode ? "#111827" : "#f0f4f8",
-        color: darkMode ? "#f1f5f9" : "#475569",
+        background: "var(--app-bg)",
+        color: "var(--primary-text)",
         fontFamily: "Arial, sans-serif"
       }}>
         Checking login...
@@ -264,28 +269,17 @@ export default function App() {
     return <Login onLoginSuccess={handleLoginSuccess} />;
   }
 
-  // Main dashboard
+  // Main Mine Rover dashboard
   return (
-    <div
-      className={darkMode ? "mine-rover-app dark-mode" : "mine-rover-app light-mode"}
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        background: darkMode ? "#0f172a" : "#f0f4f8",
-        transition: "background 0.25s ease"
-      }}
-    >
+    <div className={`mine-rover-app ${darkMode ? "dark-mode" : "light-mode"}`}>
+
       <Sidebar
         active={activeNav}
         onSelect={setActiveNav}
       />
 
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        flex: 1,
-        minWidth: 0
-      }}>
+      <div className="dashboard-content">
+
         <Header
           lastUpdated={data.lastUpdated}
           isDemo={data.isDemo}
@@ -293,17 +287,8 @@ export default function App() {
           onToggleDarkMode={toggleDarkMode}
         />
 
-        <main style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "28px 32px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "28px",
-          background: darkMode ? "#0f172a" : "#f0f4f8",
-          color: darkMode ? "#f1f5f9" : "#1a2234",
-          transition: "background 0.25s ease"
-        }}>
+        <main className="dashboard-main">
+
           <AlertBanner
             gas={data.gas}
             temp={data.temp}
@@ -315,13 +300,7 @@ export default function App() {
             data={data}
           />
 
-          <footer style={{
-            textAlign: "center",
-            fontSize: "0.65rem",
-            color: darkMode ? "#94a3b8" : "#8896aa",
-            paddingTop: "16px",
-            borderTop: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`
-          }}>
+          <footer className="dashboard-footer">
             MINE ROVER – Smart Mine Monitoring System
             &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
 
@@ -332,10 +311,12 @@ export default function App() {
               Demo data active
             </span>
           </footer>
+
         </main>
       </div>
 
       <Chatbot />
+
     </div>
   );
 }
