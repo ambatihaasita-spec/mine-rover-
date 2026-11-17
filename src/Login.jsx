@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./Login.css";
 import {
@@ -6,7 +5,7 @@ import {
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
-  signInWithRedirect,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { auth, authReady, googleProvider } from "./firebase";
@@ -66,7 +65,6 @@ export default function Login({ onLoginSuccess }) {
           return;
         }
 
-        // Only call onLoginSuccess if it was passed as a valid function
         if (typeof onLoginSuccess === "function") {
           onLoginSuccess(result.user);
         }
@@ -93,20 +91,32 @@ export default function Login({ onLoginSuccess }) {
     }
   };
 
-  // Google login using redirect
+  // Google login using popup
   const handleGoogleLogin = async () => {
     setMessage("");
     setLoading(true);
 
     try {
       await waitForAuth();
-      await signInWithRedirect(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      if (typeof onLoginSuccess === "function") {
+        onLoginSuccess(result.user);
+      }
     } catch (error) {
+      const errors = {
+        "auth/unauthorized-domain":
+          "This website domain is not authorized in Firebase.",
+        "auth/popup-closed-by-user":
+          "Sign-in popup was closed before finishing.",
+        "auth/popup-blocked":
+          "Popup was blocked by your browser. Please allow popups for this site.",
+        "auth/cancelled-popup-request":
+          "Another sign-in popup is already open.",
+      };
       setMessage(
-        error.code === "auth/unauthorized-domain"
-          ? "This website domain is not authorized in Firebase."
-          : error.message || "Google sign-in failed."
+        errors[error.code] || error.message || "Google sign-in failed."
       );
+    } finally {
       setLoading(false);
     }
   };
