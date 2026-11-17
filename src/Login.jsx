@@ -1,17 +1,14 @@
 
 import React, { useState } from "react";
 import "./Login.css";
-
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithRedirect,
- 
-  signOut
+  signOut,
 } from "firebase/auth";
-
 import { auth, authReady, googleProvider } from "./firebase";
 
 export default function Login({ onLoginSuccess }) {
@@ -22,15 +19,23 @@ export default function Login({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Safely wait for authReady whether it is a function or a Promise
+  const waitForAuth = async () => {
+    if (typeof authReady === "function") {
+      await authReady();
+    } else if (authReady) {
+      await authReady;
+    }
+  };
+
   // Email login and signup
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setMessage("");
     setLoading(true);
 
     try {
-      await authReady;
+      await waitForAuth();
 
       if (isSignup) {
         const result = await createUserWithEmailAndPassword(
@@ -38,14 +43,11 @@ export default function Login({ onLoginSuccess }) {
           email,
           password
         );
-
         await sendEmailVerification(result.user);
         await signOut(auth);
-
         setMessage(
           "Account created! Please check your email and verify your account before logging in."
         );
-
         setIsSignup(false);
         setPassword("");
       } else {
@@ -54,43 +56,37 @@ export default function Login({ onLoginSuccess }) {
           email,
           password
         );
-
         await result.user.reload();
 
         if (!result.user.emailVerified) {
           await signOut(auth);
-
           setMessage(
             "Please verify your email before accessing your dashboard. Check your inbox."
           );
-
           return;
         }
 
-        onLoginSuccess(result.user);
+        // Only call onLoginSuccess if it was passed as a valid function
+        if (typeof onLoginSuccess === "function") {
+          onLoginSuccess(result.user);
+        }
       }
     } catch (error) {
       const errors = {
         "auth/email-already-in-use":
           "This email already has an account. Please log in.",
-        "auth/invalid-email":
-          "Please enter a valid email address.",
-        "auth/weak-password":
-          "Password must contain at least 6 characters.",
-        "auth/invalid-credential":
-          "Incorrect email or password.",
-        "auth/user-not-found":
-          "No account found with this email.",
-        "auth/wrong-password":
-          "Incorrect password.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Password must contain at least 6 characters.",
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/user-not-found": "No account found with this email.",
+        "auth/wrong-password": "Incorrect password.",
         "auth/unauthorized-domain":
-          "This website domain is not authorized in Firebase."
+          "This website domain is not authorized in Firebase.",
       };
-
       setMessage(
         errors[error.code] ||
-        error.message ||
-        "Something went wrong. Please try again."
+          error.message ||
+          "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -103,17 +99,14 @@ export default function Login({ onLoginSuccess }) {
     setLoading(true);
 
     try {
-      await authReady;
-
+      await waitForAuth();
       await signInWithRedirect(auth, googleProvider);
-
     } catch (error) {
       setMessage(
         error.code === "auth/unauthorized-domain"
           ? "This website domain is not authorized in Firebase."
           : error.message || "Google sign-in failed."
       );
-
       setLoading(false);
     }
   };
@@ -129,13 +122,9 @@ export default function Login({ onLoginSuccess }) {
     setMessage("");
 
     try {
-      await authReady;
-
+      await waitForAuth();
       await sendPasswordResetEmail(auth, email);
-
-      setMessage(
-        "Password reset email sent. Check your inbox."
-      );
+      setMessage("Password reset email sent. Check your inbox.");
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -145,13 +134,13 @@ export default function Login({ onLoginSuccess }) {
 
   return (
     <div className="mine-login">
-
       <nav className="login-nav">
         <div className="brand">
           <span className="brand-icon">🚜</span>
-          <span>Mine <b>Rover</b></span>
+          <span>
+            Mine <b>Rover</b>
+          </span>
         </div>
-
         <div className="nav-links">
           <span>Explore</span>
           <span>Monitor</span>
@@ -160,64 +149,46 @@ export default function Login({ onLoginSuccess }) {
       </nav>
 
       <main className="login-layout">
-
         <section className="hero-section">
-
-          <p className="eyebrow">
-            SMART MINING TECHNOLOGY
-          </p>
-
+          <p className="eyebrow">SMART MINING TECHNOLOGY</p>
           <h1>
             Mine <span>Rover</span>
           </h1>
-
           <h2>
-            Smarter Monitoring.<br />
+            Smarter Monitoring.
+            <br />
             Safer Mines.
           </h2>
-
           <p className="hero-description">
-            Real-time surveillance and intelligent alerts
-            for a safer mining environment.
+            Real-time surveillance and intelligent alerts for a safer mining
+            environment.
           </p>
 
           <div className="rover-illustration">
             <div className="rover-glow"></div>
             <div className="rover-emoji">🤖</div>
-
-            <div className="rover-caption">
-              AUTONOMOUS MINE MONITORING
-            </div>
+            <div className="rover-caption">AUTONOMOUS MINE MONITORING</div>
           </div>
 
           <div className="features">
-
             <div>
               <span>🛡️</span>
               <p>Detect Hazards</p>
             </div>
-
             <div>
               <span>📊</span>
               <p>Monitor Environment</p>
             </div>
-
             <div>
               <span>📡</span>
               <p>Stay Connected</p>
             </div>
-
           </div>
         </section>
 
         <section className="login-card">
-
           <div className="card-logo">🚜</div>
-
-          <h2>
-            {isSignup ? "Create Account" : "Welcome Back!"}
-          </h2>
-
+          <h2>{isSignup ? "Create Account" : "Welcome Back!"}</h2>
           <p className="card-subtitle">
             {isSignup
               ? "Join the Mine Rover monitoring system"
@@ -225,7 +196,6 @@ export default function Login({ onLoginSuccess }) {
           </p>
 
           <form onSubmit={handleSubmit}>
-
             {isSignup && (
               <input
                 type="text"
@@ -245,7 +215,6 @@ export default function Login({ onLoginSuccess }) {
             />
 
             <div className="password-wrapper">
-
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
@@ -255,7 +224,6 @@ export default function Login({ onLoginSuccess }) {
                 required
                 minLength={6}
               />
-
               <button
                 type="button"
                 className="eye-button"
@@ -263,7 +231,6 @@ export default function Login({ onLoginSuccess }) {
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
-
             </div>
 
             {!isSignup && (
@@ -278,18 +245,13 @@ export default function Login({ onLoginSuccess }) {
               </div>
             )}
 
-            <button
-              type="submit"
-              className="login-button"
-              disabled={loading}
-            >
+            <button type="submit" className="login-button" disabled={loading}>
               {loading
                 ? "Please wait..."
                 : isSignup
                 ? "Sign Up →"
                 : "Login →"}
             </button>
-
           </form>
 
           {message && (
@@ -298,7 +260,7 @@ export default function Login({ onLoginSuccess }) {
                 color: "#d97706",
                 fontSize: "13px",
                 marginTop: "12px",
-                textAlign: "center"
+                textAlign: "center",
               }}
             >
               {message}
@@ -319,11 +281,9 @@ export default function Login({ onLoginSuccess }) {
           </button>
 
           <p className="signup-text">
-
             {isSignup
-              ? "Already have an account?"
-              : "Don't have an account?"}
-
+              ? "Already have an account? "
+              : "Don't have an account? "}
             <button
               type="button"
               onClick={() => {
@@ -334,17 +294,13 @@ export default function Login({ onLoginSuccess }) {
             >
               {isSignup ? "Login" : "Sign Up"}
             </button>
-
           </p>
-
         </section>
-
       </main>
 
       <footer className="login-footer">
         MINE ROVER © 2026 | SMARTER MINING, SAFER FUTURE
       </footer>
-
     </div>
   );
 }
