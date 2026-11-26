@@ -336,7 +336,7 @@ function ProfilePage() {
 
         <div style={profileStyles.cover}>
           <span style={profileStyles.coverText}>
-            MIND ROVER / USER PROFILE
+            MINE ROVER / USER PROFILE
           </span>
         </div>
 
@@ -367,7 +367,7 @@ function ProfilePage() {
               </span>
 
               <span style={profileStyles.tag}>
-                Mind Rover
+                Mine Rover
               </span>
             </div>
           </div>
@@ -419,7 +419,7 @@ function ProfilePage() {
 
       </div>
 
-      {/* About Mind Rover */}
+      {/* About Mine Rover */}
       <div style={profileStyles.projectCard}>
 
         <div style={profileStyles.projectIcon}>
@@ -428,11 +428,11 @@ function ProfilePage() {
 
         <div style={{ minWidth: 0 }}>
           <h3 style={profileStyles.projectTitle}>
-            About Mind Rover
+            About Mine Rover
           </h3>
 
           <p style={profileStyles.projectDescription}>
-            Mind Rover is an intelligent mine monitoring
+            Mine Rover is an intelligent mine monitoring
             rover designed to improve safety through
             real-time environmental monitoring.
           </p>
