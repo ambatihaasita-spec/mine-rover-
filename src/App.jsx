@@ -1,134 +1,166 @@
 
-import React, { useState, useEffect, useCallback } from "react";
-import { onAuthStateChanged, reload, signOut } from "firebase/auth";
-
-import Chatbot from "./Chatbot";
-import Login from "./Login";
+import React, { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./firebase";
 
-import useSensorData from "./hooks/useSensorData";
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
-import AlertBanner from "./components/AlertBanner";
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
 
-import GasCard from "./components/sensors/GasCard";
-import TempCard from "./components/sensors/TempCard";
-import HumidityCard from "./components/sensors/HumidityCard";
-import BatteryCard from "./components/sensors/BatteryCard";
-
-import SensorGraphs from "./components/SensorGraphs";
-import CameraFeed from "./components/CameraFeed";
-import ConnectionStatus from "./components/ConnectionStatus";
-
-import GasPage from "./components/pages/GasPage";
-import ClimatePage from "./components/pages/ClimatePage";
-import CameraPage from "./components/pages/CameraPage";
-import BatteryPage from "./components/pages/BatteryPage";
-import GraphsPage from "./components/pages/GraphsPage";
-
-// ==========================================
-// PROFILE PAGE
-// ==========================================
-
-function ProfilePage() {
-  const user = auth.currentUser;
-
-  if (!user) {
-    return (
-      <div className="card" style={{ padding: "30px" }}>
-        <h2>My Profile</h2>
-        <p>Please sign in to view your profile.</p>
-      </div>
-    );
-  }
+    return () => unsubscribe();
+  }, []);
 
   const name =
-    user.displayName ||
-    user.email?.split("@")[0] ||
+    user?.displayName ||
+    user?.email?.split("@")[0] ||
     "Mine Rover User";
 
   const initials = name
     .split(" ")
+    .filter(Boolean)
     .map((word) => word[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
 
-  const joinedDate = user.metadata?.creationTime
-    ? new Date(user.metadata.creationTime).toLocaleDateString(
-        "en-IN",
-        {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }
-      )
-    : "Not available";
+  const joinedDate = user?.metadata?.creationTime
+    ? new Date(user.metadata.creationTime).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Unavailable";
 
-  const accountType =
-    user.providerData?.[0]?.providerId === "google.com"
-      ? "Google Account"
-      : "Email Account";
+  const accountType = user?.providerData?.some(
+    (provider) => provider.providerId === "google.com"
+  )
+    ? "Google Account"
+    : "Email Account";
 
-  const profileStyles = {
+  const verified = user?.emailVerified;
+
+  const styles = {
     page: {
-      maxWidth: "1100px",
+      padding: "28px",
+      maxWidth: "1250px",
       margin: "0 auto",
-      padding: "10px 0",
-      color: "var(--primary-text)",
+      color: "#f4f4f5",
+      fontFamily: "inherit",
     },
 
-    card: {
-      background: "var(--card-bg, #15151c)",
-      border: "1px solid var(--border-color, #292932)",
-      borderRadius: "18px",
-      overflow: "hidden",
-      marginBottom: "22px",
-    },
-
-    cover: {
-      height: "150px",
-      background:
-        "linear-gradient(120deg, #25202f, #30213d, #171b2c)",
+    top: {
       display: "flex",
-      alignItems: "flex-end",
-      padding: "24px",
-      boxSizing: "border-box",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "18px",
+      marginBottom: "28px",
     },
 
-    coverText: {
-      color: "#c4b5fd",
+    eyebrow: {
+      color: "#a78bfa",
       fontSize: "11px",
-      letterSpacing: "2px",
+      letterSpacing: "3px",
+      fontWeight: 700,
+      marginBottom: "10px",
+    },
+
+    heading: {
+      fontSize: "clamp(26px, 4vw, 36px)",
+      fontWeight: 800,
+      margin: "0 0 8px",
+      letterSpacing: "-1px",
+    },
+
+    subtitle: {
+      color: "#9292a5",
+      fontSize: "14px",
+      margin: 0,
+    },
+
+    badge: {
+      display: "flex",
+      alignItems: "center",
+      gap: "9px",
+      padding: "11px 16px",
+      borderRadius: "30px",
+      background: "rgba(34,197,94,0.08)",
+      border: "1px solid rgba(34,197,94,0.22)",
+      color: "#4ade80",
+      fontSize: "12px",
       fontWeight: 600,
     },
 
-    userSection: {
+    dot: {
+      width: "8px",
+      height: "8px",
+      borderRadius: "50%",
+      background: "#4ade80",
+      boxShadow: "0 0 12px #4ade80",
+    },
+
+    hero: {
+      position: "relative",
+      overflow: "hidden",
+      background: "linear-gradient(135deg, #171426 0%, #171b30 55%, #10242d 100%)",
+      border: "1px solid #303044",
+      borderRadius: "24px",
+      padding: "30px",
+      marginBottom: "22px",
+    },
+
+    heroGlow: {
+      position: "absolute",
+      width: "260px",
+      height: "260px",
+      borderRadius: "50%",
+      background: "rgba(139,92,246,0.12)",
+      filter: "blur(70px)",
+      top: "-100px",
+      right: "-50px",
+      pointerEvents: "none",
+    },
+
+    heroTop: {
       display: "flex",
       alignItems: "center",
-      gap: "22px",
-      padding: "0 30px",
-      marginTop: "-42px",
-      position: "relative",
+      gap: "8px",
+      color: "#a5b4fc",
+      fontSize: "10px",
+      fontWeight: 700,
+      letterSpacing: "2px",
+      marginBottom: "28px",
+    },
+
+    heroContent: {
+      display: "flex",
+      alignItems: "center",
+      gap: "24px",
       flexWrap: "wrap",
+      position: "relative",
     },
 
     avatar: {
-      width: "90px",
-      height: "90px",
-      flexShrink: 0,
-      borderRadius: "50%",
-      border: "5px solid #15151c",
+      width: "105px",
+      height: "105px",
+      borderRadius: "25px",
       background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
+      border: "1px solid rgba(255,255,255,0.2)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      fontSize: "30px",
-      fontWeight: 700,
+      fontSize: "34px",
+      fontWeight: 800,
       color: "#fff",
       overflow: "hidden",
-      boxSizing: "border-box",
+      flexShrink: 0,
+      boxShadow: "0 12px 35px rgba(139,92,246,0.2)",
     },
 
     avatarImage: {
@@ -138,21 +170,27 @@ function ProfilePage() {
     },
 
     userInfo: {
-      paddingTop: "42px",
-      minWidth: 0,
+      flex: 1,
+      minWidth: "200px",
+    },
+
+    welcome: {
+      color: "#a1a1aa",
+      fontSize: "12px",
+      margin: "0 0 8px",
     },
 
     name: {
-      fontSize: "22px",
-      fontWeight: 700,
-      margin: "0 0 6px",
+      fontSize: "clamp(22px, 4vw, 30px)",
+      fontWeight: 800,
+      margin: "0 0 8px",
       overflowWrap: "anywhere",
     },
 
     email: {
+      color: "#a1a1aa",
       fontSize: "14px",
-      color: "var(--muted-text, #a1a1aa)",
-      margin: 0,
+      margin: "0 0 16px",
       overflowWrap: "anywhere",
     },
 
@@ -160,674 +198,381 @@ function ProfilePage() {
       display: "flex",
       flexWrap: "wrap",
       gap: "8px",
-      marginTop: "12px",
     },
 
     tag: {
       fontSize: "11px",
       color: "#c4b5fd",
       background: "rgba(139,92,246,0.12)",
-      padding: "6px 10px",
-      borderRadius: "20px",
+      border: "1px solid rgba(139,92,246,0.2)",
+      padding: "7px 11px",
+      borderRadius: "8px",
     },
 
-    divider: {
-      height: "1px",
-      background: "var(--border-color, #292932)",
-      margin: "28px 30px",
-    },
-
-    details: {
-      padding: "0 30px 30px",
+    sectionHeading: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "12px",
+      margin: "30px 0 16px",
     },
 
     sectionTitle: {
-      fontSize: "16px",
-      fontWeight: 600,
-      margin: "0 0 22px",
-    },
-
-    grid: {
-      display: "grid",
-      gridTemplateColumns:
-        "repeat(auto-fit, minmax(220px, 1fr))",
-      gap: "24px",
-    },
-
-    infoItem: {
-      display: "flex",
-      flexDirection: "column",
-      gap: "8px",
-      minWidth: 0,
-    },
-
-    label: {
-      color: "var(--muted-text, #858591)",
-      fontSize: "12px",
-    },
-
-    value: {
-      color: "var(--primary-text, #e4e4e7)",
-      fontSize: "14px",
-      overflowWrap: "anywhere",
-    },
-
-    projectCard: {
-      display: "flex",
-      gap: "20px",
-      padding: "26px",
-      background: "var(--card-bg, #15151c)",
-      border: "1px solid var(--border-color, #292932)",
-      borderRadius: "18px",
-      marginBottom: "22px",
-      boxSizing: "border-box",
-    },
-
-    projectIcon: {
-      width: "50px",
-      height: "50px",
-      flexShrink: 0,
-      borderRadius: "14px",
-      background: "rgba(139,92,246,0.15)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "25px",
-    },
-
-    projectTitle: {
-      fontSize: "16px",
-      fontWeight: 600,
-      margin: "0 0 10px",
-    },
-
-    projectDescription: {
-      color: "var(--muted-text, #a1a1aa)",
-      fontSize: "13px",
-      lineHeight: 1.7,
+      fontSize: "17px",
+      fontWeight: 700,
       margin: 0,
     },
 
-    features: {
+    sectionLabel: {
+      color: "#717184",
+      fontSize: "10px",
+      letterSpacing: "1.5px",
+      fontWeight: 600,
+    },
+
+    infoGrid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+      gap: "14px",
+    },
+
+    infoCard: {
+      background: "#15151c",
+      border: "1px solid #292932",
+      borderRadius: "16px",
+      padding: "20px",
+      minWidth: 0,
+      boxSizing: "border-box",
+    },
+
+    infoTop: {
       display: "flex",
-      flexWrap: "wrap",
-      gap: "8px",
-      marginTop: "16px",
+      alignItems: "center",
+      gap: "10px",
+      marginBottom: "15px",
+    },
+
+    infoIcon: {
+      width: "34px",
+      height: "34px",
+      borderRadius: "10px",
+      background: "rgba(139,92,246,0.12)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "16px",
+    },
+
+    infoLabel: {
+      color: "#858591",
+      fontSize: "12px",
+    },
+
+    infoValue: {
+      color: "#e4e4e7",
+      fontSize: "14px",
+      fontWeight: 600,
+      overflowWrap: "anywhere",
+    },
+
+    project: {
+      background: "linear-gradient(135deg, #15151c, #171b29)",
+      border: "1px solid #292932",
+      borderRadius: "20px",
+      padding: "26px",
+      marginTop: "22px",
+      overflow: "hidden",
+    },
+
+    projectHeader: {
+      display: "flex",
+      alignItems: "center",
+      gap: "16px",
+      marginBottom: "18px",
+    },
+
+    projectIcon: {
+      width: "58px",
+      height: "58px",
+      borderRadius: "16px",
+      background: "linear-gradient(135deg, #8b5cf6, #0891b2)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "28px",
+      flexShrink: 0,
+    },
+
+    projectTitle: {
+      fontSize: "20px",
+      fontWeight: 800,
+      margin: "0 0 6px",
+    },
+
+    projectSubtitle: {
+      color: "#a78bfa",
+      fontSize: "10px",
+      letterSpacing: "2px",
+      fontWeight: 700,
+      margin: 0,
+    },
+
+    description: {
+      color: "#a1a1aa",
+      fontSize: "13px",
+      lineHeight: 1.8,
+      margin: "0 0 22px",
+      maxWidth: "750px",
+    },
+
+    featureGrid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+      gap: "10px",
     },
 
     feature: {
-      fontSize: "11px",
-      color: "#67e8f9",
-      background: "rgba(6,182,212,0.1)",
-      border: "1px solid rgba(6,182,212,0.15)",
-      padding: "7px 10px",
-      borderRadius: "8px",
+      background: "rgba(255,255,255,0.025)",
+      border: "1px solid #30303b",
+      borderRadius: "12px",
+      padding: "15px",
+    },
+
+    featureIcon: {
+      fontSize: "20px",
+      marginBottom: "10px",
+    },
+
+    featureName: {
+      color: "#e4e4e7",
+      fontSize: "12px",
+      fontWeight: 600,
+    },
+
+    footer: {
+      display: "flex",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: "10px",
+      color: "#666675",
+      fontSize: "10px",
+      letterSpacing: "1px",
+      marginTop: "24px",
+    },
+
+    loading: {
+      padding: "60px 20px",
+      textAlign: "center",
+      color: "#a1a1aa",
     },
   };
 
-  const Info = ({ label, value, verified }) => (
-    <div style={profileStyles.infoItem}>
-      <span style={profileStyles.label}>{label}</span>
+  if (loading) {
+    return (
+      <div style={styles.loading}>
+        Loading your profile...
+      </div>
+    );
+  }
 
-      <span
+  if (!user) {
+    return (
+      <div style={styles.loading}>
+        Please sign in to view your profile.
+      </div>
+    );
+  }
+
+  const InfoCard = ({ icon, label, value, color }) => (
+    <div style={styles.infoCard}>
+      <div style={styles.infoTop}>
+        <div style={styles.infoIcon}>{icon}</div>
+        <span style={styles.infoLabel}>{label}</span>
+      </div>
+
+      <div
         style={{
-          ...profileStyles.value,
-          color: verified ? "#4ade80" : undefined,
+          ...styles.infoValue,
+          color: color || "#e4e4e7",
         }}
       >
         {value}
-      </span>
+      </div>
     </div>
   );
 
+  const features = [
+    { icon: "🧪", name: "Gas Monitoring" },
+    { icon: "🌡️", name: "Temperature" },
+    { icon: "💧", name: "Humidity" },
+    { icon: "📷", name: "Live Camera" },
+    { icon: "📡", name: "LoRa Communication" },
+    { icon: "🤖", name: "Rover Control" },
+  ];
+
   return (
-    <div style={profileStyles.page}>
-
-      {/* Profile heading */}
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "15px",
-        marginBottom: "28px"
-      }}>
+    <div style={styles.page}>
+      {/* PROFILE HEADER */}
+      <div style={styles.top}>
         <div>
-          <h1 style={{
-            fontSize: "28px",
-            fontWeight: 700,
-            margin: "0 0 8px"
-          }}>
-            My Profile
-          </h1>
+          <div style={styles.eyebrow}>
+            MINE ROVER / USER CENTER
+          </div>
 
-          <p style={{
-            color: "var(--muted-text)",
-            fontSize: "14px",
-            margin: 0
-          }}>
-            Your account and personal information
+          <h1 style={styles.heading}>My Profile</h1>
+
+          <p style={styles.subtitle}>
+            Your account and project identity
           </p>
         </div>
 
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          padding: "10px 14px",
-          borderRadius: "30px",
-          background: "rgba(34,197,94,0.1)",
-          color: "#4ade80",
-          fontSize: "12px",
-          border: "1px solid rgba(34,197,94,0.2)"
-        }}>
-          <span style={{
-            width: "7px",
-            height: "7px",
-            borderRadius: "50%",
-            background: "#4ade80"
-          }}></span>
-          Active Account
+        <div style={styles.badge}>
+          <span style={styles.dot}></span>
+          Signed In
         </div>
       </div>
 
-      {/* User profile card */}
-      <div style={profileStyles.card}>
+      {/* PROFILE HERO */}
+      <div style={styles.hero}>
+        <div style={styles.heroGlow}></div>
 
-        <div style={profileStyles.cover}>
-          <span style={profileStyles.coverText}>
-            MINE ROVER / USER PROFILE
-          </span>
+        <div style={styles.heroTop}>
+          <span>◈</span>
+          ACCOUNT IDENTIFICATION
         </div>
 
-        <div style={profileStyles.userSection}>
-
-          <div style={profileStyles.avatar}>
+        <div style={styles.heroContent}>
+          <div style={styles.avatar}>
             {user.photoURL ? (
               <img
                 src={user.photoURL}
                 alt="Profile"
-                style={profileStyles.avatarImage}
+                style={styles.avatarImage}
               />
             ) : (
               initials
             )}
           </div>
 
-          <div style={profileStyles.userInfo}>
-            <h2 style={profileStyles.name}>{name}</h2>
+          <div style={styles.userInfo}>
+            <p style={styles.welcome}>Welcome back,</p>
 
-            <p style={profileStyles.email}>
-              {user.email || "No email available"}
+            <h2 style={styles.name}>{name}</h2>
+
+            <p style={styles.email}>
+              {user.email || "Email unavailable"}
             </p>
 
-            <div style={profileStyles.tags}>
-              <span style={profileStyles.tag}>
-                Registered User
+            <div style={styles.tags}>
+              <span style={styles.tag}>
+                👤 Registered User
               </span>
 
-              <span style={profileStyles.tag}>
-                Mine Rover
+              <span style={styles.tag}>
+                🤖 Mine Rover
               </span>
             </div>
           </div>
-
         </div>
-
-        <div style={profileStyles.divider}></div>
-
-        <div style={profileStyles.details}>
-          <h3 style={profileStyles.sectionTitle}>
-            Personal Information
-          </h3>
-
-          <div style={profileStyles.grid}>
-
-            <Info
-              label="Full Name"
-              value={name}
-            />
-
-            <Info
-              label="Email Address"
-              value={user.email || "Not available"}
-            />
-
-            <Info
-              label="Account Type"
-              value={accountType}
-            />
-
-            <Info
-              label="Email Verification"
-              value={user.emailVerified ? "Verified" : "Not verified"}
-              verified={user.emailVerified}
-            />
-
-            <Info
-              label="Member Since"
-              value={joinedDate}
-            />
-
-            <Info
-              label="User ID"
-              value={user.uid}
-            />
-
-          </div>
-        </div>
-
       </div>
 
-      {/* About Mine Rover */}
-      <div style={profileStyles.projectCard}>
+      {/* ACCOUNT DETAILS */}
+      <div style={styles.sectionHeading}>
+        <h3 style={styles.sectionTitle}>
+          Account Information
+        </h3>
 
-        <div style={profileStyles.projectIcon}>
-          🤖
-        </div>
-
-        <div style={{ minWidth: 0 }}>
-          <h3 style={profileStyles.projectTitle}>
-            About Mine Rover
-          </h3>
-
-          <p style={profileStyles.projectDescription}>
-            Mine Rover is an intelligent mine monitoring
-            rover designed to improve safety through
-            real-time environmental monitoring.
-          </p>
-
-          <div style={profileStyles.features}>
-            <span style={profileStyles.feature}>
-              Gas Monitoring
-            </span>
-
-            <span style={profileStyles.feature}>
-              Temperature
-            </span>
-
-            <span style={profileStyles.feature}>
-              Humidity
-            </span>
-
-            <span style={profileStyles.feature}>
-              Live Camera
-            </span>
-          </div>
-        </div>
-
+        <span style={styles.sectionLabel}>
+          PERSONAL DETAILS
+        </span>
       </div>
 
-    </div>
-  );
-}
-
-// ==========================================
-// DASHBOARD OVERVIEW
-// ==========================================
-
-function DashboardView({ data }) {
-  return (
-    <>
-      <section>
-        <p className="section-title">Sensor Readings</p>
-
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: "14px"
-        }}>
-          <GasCard value={data.gas} isDemo={data.isDemo} />
-          <TempCard value={data.temp} isDemo={data.isDemo} />
-          <HumidityCard value={data.humidity} isDemo={data.isDemo} />
-          <BatteryCard
-            battery={data.battery}
-            voltage={data.voltage}
-            isDemo={data.isDemo}
-          />
-        </div>
-      </section>
-
-      <section>
-        <p className="section-title">Camera &amp; Connectivity</p>
-
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "2fr 1fr",
-          gap: "14px"
-        }}>
-          <CameraFeed esp32Connected={data.esp32Connected} />
-
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "14px"
-          }}>
-            <ConnectionStatus
-              esp32Connected={data.esp32Connected}
-              loraConnected={data.loraConnected}
-              isDemo={data.isDemo}
-            />
-
-            <div className="card" style={{
-              padding: "18px 20px",
-              flex: 1
-            }}>
-              <p className="section-title" style={{
-                marginBottom: "12px"
-              }}>
-                Live Summary
-              </p>
-
-              {[
-                {
-                  label: "Gas",
-                  value: `${Math.round(data.gas)} ppm`,
-                  color: "#06b6d4"
-                },
-                {
-                  label: "Temperature",
-                  value: `${data.temp.toFixed(1)} °C`,
-                  color: "#f97316"
-                },
-                {
-                  label: "Humidity",
-                  value: `${data.humidity.toFixed(1)} %`,
-                  color: "#8b5cf6"
-                },
-                {
-                  label: "Battery",
-                  value: `${data.battery.toFixed(0)}% · ${data.voltage.toFixed(2)}V`,
-                  color: "#10b981"
-                }
-              ].map((item) => (
-                <div key={item.label} style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "8px 0",
-                  borderBottom: "1px solid var(--border-color)"
-                }}>
-                  <span style={{
-                    fontSize: "0.78rem",
-                    color: "var(--muted-text)"
-                  }}>
-                    {item.label}
-                  </span>
-
-                  <span style={{
-                    fontSize: "0.82rem",
-                    fontWeight: 600,
-                    fontFamily: "JetBrains Mono, monospace",
-                    color: item.color
-                  }}>
-                    {item.value}
-                  </span>
-                </div>
-              ))}
-
-              <p style={{
-                fontSize: "0.62rem",
-                color: "var(--muted-text)",
-                marginTop: "10px"
-              }}>
-                <span className="dot-live">●</span> Updates every 2 seconds
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <SensorGraphs history={data.history} />
-    </>
-  );
-}
-
-// ==========================================
-// PAGE NAVIGATION
-// ==========================================
-
-function PageRouter({ activeNav, data }) {
-  switch (activeNav) {
-    case "gas":
-      return <GasPage data={data} />;
-
-    case "climate":
-      return <ClimatePage data={data} />;
-
-    case "camera":
-      return <CameraPage data={data} />;
-
-    case "battery":
-      return <BatteryPage data={data} />;
-
-    case "graphs":
-      return <GraphsPage data={data} />;
-
-    case "profile":
-      return <ProfilePage />;
-
-    default:
-      return <DashboardView data={data} />;
-  }
-}
-
-// ==========================================
-// MAIN APP
-// ==========================================
-
-export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [activeNav, setActiveNav] = useState("dashboard");
-
-  // Remember theme selection
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      return localStorage.getItem("mineRoverTheme") === "dark";
-    } catch {
-      return false;
-    }
-  });
-
-  // Apply and save theme
-  useEffect(() => {
-    const theme = darkMode ? "dark" : "light";
-
-    document.documentElement.dataset.theme = theme;
-
-    try {
-      localStorage.setItem("mineRoverTheme", theme);
-    } catch (error) {
-      console.warn("Could not save theme preference", error);
-    }
-  }, [darkMode]);
-
-  const toggleDarkMode = () => {
-    setDarkMode((previous) => !previous);
-  };
-
-  const data = useSensorData(2000);
-
-  const handleLoginSuccess = useCallback((user) => {
-    if (user) {
-      setIsLoggedIn(true);
-      setAuthLoading(false);
-    }
-  }, []);
-
-  // Firebase authentication listener
-  useEffect(() => {
-    let active = true;
-
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!active) return;
-
-      if (!user) {
-        setIsLoggedIn(false);
-        setAuthLoading(false);
-        return;
-      }
-
-      try {
-        await reload(user);
-
-        if (!active) return;
-
-        if (user.emailVerified) {
-          setIsLoggedIn(true);
-        } else {
-          await signOut(auth);
-          setIsLoggedIn(false);
-        }
-      } catch (error) {
-        console.error("Authentication check failed:", error);
-
-        if (active) {
-          setIsLoggedIn(false);
-        }
-      } finally {
-        if (active) {
-          setAuthLoading(false);
-        }
-      }
-    });
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-
-  // Authentication loading
-  if (authLoading) {
-    return (
-      <div style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "var(--app-bg)",
-        color: "var(--primary-text)",
-        fontFamily: "Arial, sans-serif"
-      }}>
-        Checking login...
-      </div>
-    );
-  }
-
-  // Login screen
-  if (!isLoggedIn) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
-  }
-
-  // Main Mine Rover dashboard
-  return (
-    <div className={`mine-rover-app ${darkMode ? "dark-mode" : "light-mode"}`}>
-
-      <Sidebar
-        active={activeNav}
-        onSelect={setActiveNav}
-      />
-
-      <div className="dashboard-content">
-
-        <Header
-          lastUpdated={data.lastUpdated}
-          isDemo={data.isDemo}
-          darkMode={darkMode}
-          onToggleDarkMode={toggleDarkMode}
+      <div style={styles.infoGrid}>
+        <InfoCard
+          icon="✉️"
+          label="Email Address"
+          value={user.email || "Unavailable"}
         />
 
-        {/* Profile button - works without editing Sidebar */}
-        <div style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          padding: "12px 24px 0"
-        }}>
-          <button
-            onClick={() =>
-              setActiveNav(
-                activeNav === "profile" ? "dashboard" : "profile"
-              )
-            }
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "9px",
-              padding: "10px 16px",
-              borderRadius: "10px",
-              border: "1px solid var(--border-color)",
-              background: activeNav === "profile"
-                ? "rgba(139,92,246,0.15)"
-                : "var(--card-bg)",
-              color: activeNav === "profile"
-                ? "#a78bfa"
-                : "var(--primary-text)",
-              cursor: "pointer",
-              fontSize: "13px",
-              fontWeight: 600
-            }}
-          >
-            <span style={{
-              width: "26px",
-              height: "26px",
-              borderRadius: "50%",
-              background: "linear-gradient(135deg, #8b5cf6, #06b6d4)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              fontSize: "11px"
-            }}>
-              {auth.currentUser?.displayName
-                ? auth.currentUser.displayName
-                    .split(" ")
-                    .map((word) => word[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase()
-                : "U"}
-            </span>
+        <InfoCard
+          icon="🔐"
+          label="Email Verification"
+          value={verified ? "Verified" : "Not verified"}
+          color={verified ? "#4ade80" : "#fbbf24"}
+        />
 
-            {activeNav === "profile"
-              ? "Back to Dashboard"
-              : "My Profile"}
-          </button>
-        </div>
+        <InfoCard
+          icon="🌐"
+          label="Account Type"
+          value={accountType}
+        />
 
-        <main className="dashboard-main">
-
-          {activeNav !== "profile" && (
-            <AlertBanner
-              gas={data.gas}
-              temp={data.temp}
-              humidity={data.humidity}
-            />
-          )}
-
-          <PageRouter
-            activeNav={activeNav}
-            data={data}
-          />
-
-          <footer className="dashboard-footer">
-            MINE ROVER – Smart Mine Monitoring System
-            &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
-
-            <span style={{
-              color: "#d4a84b",
-              opacity: 0.7
-            }}>
-              Demo data active
-            </span>
-          </footer>
-
-        </main>
+        <InfoCard
+          icon="📅"
+          label="Member Since"
+          value={joinedDate}
+        />
       </div>
 
-      <Chatbot />
+      {/* PROJECT SHOWCASE */}
+      <div style={styles.project}>
+        <div style={styles.projectHeader}>
+          <div style={styles.projectIcon}>
+            🤖
+          </div>
 
+          <div>
+            <h3 style={styles.projectTitle}>
+              Mine Rover
+            </h3>
+
+            <p style={styles.projectSubtitle}>
+              SMART MINE MONITORING SYSTEM
+            </p>
+          </div>
+        </div>
+
+        <p style={styles.description}>
+          Mine Rover is an intelligent mine monitoring
+          rover designed to improve safety through
+          environmental sensing, remote communication,
+          and live camera monitoring.
+        </p>
+
+        <div style={styles.sectionHeading}>
+          <h3 style={styles.sectionTitle}>
+            System Capabilities
+          </h3>
+
+          <span style={styles.sectionLabel}>
+            PROJECT MODULES
+          </span>
+        </div>
+
+        <div style={styles.featureGrid}>
+          {features.map((feature) => (
+            <div
+              key={feature.name}
+              style={styles.feature}
+            >
+              <div style={styles.featureIcon}>
+                {feature.icon}
+              </div>
+
+              <div style={styles.featureName}>
+                {feature.name}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* FOOTER */}
+      <div style={styles.footer}>
+        <span>MINE ROVER</span>
+        <span>USER PROFILE PANEL</span>
+      </div>
     </div>
   );
 }
