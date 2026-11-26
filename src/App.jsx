@@ -67,8 +67,6 @@ function ProfilePage() {
     user.email?.split("@")[0] ||
     "Mine Rover User";
 
-  const initials = getInitials(name);
-
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString(
         "en-IN",
@@ -231,6 +229,8 @@ function ProfilePage() {
         marginBottom: 22,
       }}>
 
+        {/* COVER - ROBOT REMOVED */}
+
         <div style={{
           minHeight: 175,
           padding: 25,
@@ -240,16 +240,6 @@ function ProfilePage() {
           position: "relative",
           overflow: "hidden",
         }}>
-          <div style={{
-            position: "absolute",
-            right: 35,
-            top: 5,
-            fontSize: 105,
-            opacity: 0.12,
-          }}>
-            🤖
-          </div>
-
           <div style={{
             position: "relative",
             zIndex: 1,
@@ -296,6 +286,8 @@ function ProfilePage() {
             marginTop: -43,
           }}>
 
+            {/* CIRCULAR ROBOT PROFILE PICTURE */}
+
             <div style={{
               width: 96,
               height: 96,
@@ -332,7 +324,11 @@ function ProfilePage() {
                       objectFit: "cover",
                     }}
                   />
-                ) : initials}
+                ) : (
+                  <span style={{ fontSize: 38 }}>
+                    🤖
+                  </span>
+                )}
               </div>
             </div>
 
@@ -360,6 +356,8 @@ function ProfilePage() {
               </p>
             </div>
           </div>
+
+          {/* PROFILE BADGES */}
 
           <div style={{
             display: "flex",
@@ -548,14 +546,7 @@ function ProfilePage() {
           gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
           gap: 10,
         }}>
-          {[
-            ["◉", "Gas Detection"],
-            ["♨", "Temperature"],
-            ["◌", "Humidity"],
-            ["▣", "Live Camera"],
-            ["⌁", "Live Monitoring"],
-            ["▥", "Sensor Analytics"],
-          ].map(([icon, label]) => (
+          {features.map(([icon, label]) => (
             <div key={label} style={{
               display: "flex",
               alignItems: "center",
@@ -580,6 +571,8 @@ function ProfilePage() {
         </div>
       </div>
 
+      {/* FOOTER */}
+
       <div style={{
         textAlign: "center",
         padding: "10px 0",
@@ -588,6 +581,7 @@ function ProfilePage() {
       }}>
         MINE ROVER · SMART MINE MONITORING SYSTEM
       </div>
+
     </div>
   );
 }
@@ -605,6 +599,8 @@ function DashboardView({ data }) {
 
   return (
     <>
+      {/* SENSOR READINGS */}
+
       <section>
         <p className="section-title">Sensor Readings</p>
 
@@ -624,6 +620,8 @@ function DashboardView({ data }) {
           />
         </div>
       </section>
+
+      {/* CAMERA AND CONNECTIVITY */}
 
       <section>
         <p className="section-title">
@@ -649,6 +647,8 @@ function DashboardView({ data }) {
               loraConnected={data.loraConnected}
               isDemo={data.isDemo}
             />
+
+            {/* LIVE SUMMARY */}
 
             <div className="card" style={{
               padding: "18px 20px",
@@ -720,6 +720,8 @@ function DashboardView({ data }) {
           </div>
         </div>
       </section>
+
+      {/* SENSOR GRAPHS */}
 
       <SensorGraphs history={data.history} />
     </>
@@ -891,6 +893,8 @@ export default function App() {
 
       <div className="dashboard-content">
 
+        {/* HEADER */}
+
         <Header
           lastUpdated={data.lastUpdated}
           isDemo={data.isDemo}
@@ -955,6 +959,8 @@ export default function App() {
           </button>
         </div>
 
+        {/* MAIN CONTENT */}
+
         <main className="dashboard-main">
 
           {activeNav !== "profile" && (
@@ -970,6 +976,8 @@ export default function App() {
             data={data}
           />
 
+          {/* FOOTER */}
+
           <footer className="dashboard-footer">
             MINE ROVER – Smart Mine Monitoring System
             &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp;
@@ -984,6 +992,8 @@ export default function App() {
 
         </main>
       </div>
+
+      {/* CHATBOT */}
 
       <Chatbot />
 
