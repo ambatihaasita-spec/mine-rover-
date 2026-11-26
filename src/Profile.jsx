@@ -304,7 +304,7 @@ export default function Profile() {
 
         <div style={styles.cover}>
           <span style={styles.coverText}>
-            MIND ROVER / USER PROFILE
+            MINE ROVER / USER PROFILE
           </span>
         </div>
 
@@ -328,7 +328,7 @@ export default function Profile() {
 
             <div style={styles.tags}>
               <span style={styles.tag}>Registered User</span>
-              <span style={styles.tag}>Mind Rover</span>
+              <span style={styles.tag}>mine Rover</span>
             </div>
           </div>
 
@@ -380,11 +380,11 @@ export default function Profile() {
 
         <div style={{ minWidth: 0 }}>
           <h3 style={styles.projectTitle}>
-            About Mind Rover
+            About Mine Rover
           </h3>
 
           <p style={styles.projectDescription}>
-            Mind Rover is an intelligent mine monitoring
+            mine Rover is an intelligent mine monitoring
             rover designed to improve safety through
             real-time environmental monitoring.
           </p>
