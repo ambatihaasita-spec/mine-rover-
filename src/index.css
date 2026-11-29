@@ -34,6 +34,8 @@
   --input-bg: #1e293b;
 }
 
+/* GLOBAL */
+
 html, body, #root {
   min-height: 100%;
   background: var(--app-bg);
@@ -59,6 +61,7 @@ html, body, #root {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  color: var(--primary-text);
 }
 
 .dashboard-main {
@@ -80,6 +83,18 @@ html, body, #root {
   border-top: 1px solid var(--border-color);
 }
 
+/* GLOBAL HEADING FIX */
+
+.mine-rover-app h1,
+.mine-rover-app h2,
+.mine-rover-app h3,
+.mine-rover-app h4,
+.mine-rover-app h5,
+.mine-rover-app h6 {
+  color: var(--primary-text) !important;
+  transition: color 0.25s ease;
+}
+
 /* HEADER */
 
 .dashboard-header {
@@ -92,6 +107,7 @@ html, body, #root {
   background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
   transition: background 0.25s ease;
+  color: var(--primary-text);
 }
 
 .header-time {
@@ -148,52 +164,60 @@ html, body, #root {
 
 /* SHARED CARDS */
 
-.card {
-  background: var(--card-bg);
+.card,
+.card-gas,
+.card-temp,
+.card-hum,
+.card-bat {
+  background-color: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   color: var(--primary-text);
-  transition: background 0.25s ease, border-color 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .card-gas {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
   border-top: 2px solid #06b6d4;
-  border-radius: 12px;
 }
 
 .card-temp {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
   border-top: 2px solid #f97316;
-  border-radius: 12px;
 }
 
 .card-hum {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
   border-top: 2px solid #8b5cf6;
-  border-radius: 12px;
 }
 
 .card-bat {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
   border-top: 2px solid #10b981;
-  border-radius: 12px;
 }
 
-/* DARK CARD OVERRIDES */
+/* ALL CARD TEXT */
 
-:root[data-theme="dark"] .mine-rover-app .card,
-:root[data-theme="dark"] .mine-rover-app .card-gas,
-:root[data-theme="dark"] .mine-rover-app .card-temp,
-:root[data-theme="dark"] .mine-rover-app .card-hum,
-:root[data-theme="dark"] .mine-rover-app .card-bat {
-  background-color: var(--card-bg) !important;
-  border-color: var(--border-color);
-  color: var(--primary-text);
+.mine-rover-app .card *,
+.mine-rover-app .card-gas *,
+.mine-rover-app .card-temp *,
+.mine-rover-app .card-hum *,
+.mine-rover-app .card-bat * {
+  color: inherit;
+}
+
+.mine-rover-app .card h1,
+.mine-rover-app .card h2,
+.mine-rover-app .card h3,
+.mine-rover-app .card-gas h1,
+.mine-rover-app .card-gas h2,
+.mine-rover-app .card-gas h3,
+.mine-rover-app .card-temp h1,
+.mine-rover-app .card-temp h2,
+.mine-rover-app .card-temp h3,
+.mine-rover-app .card-hum h1,
+.mine-rover-app .card-hum h2,
+.mine-rover-app .card-hum h3,
+.mine-rover-app .card-bat h1,
+.mine-rover-app .card-bat h2,
+.mine-rover-app .card-bat h3 {
+  color: var(--primary-text) !important;
 }
 
 /* SECTION HEADINGS */
@@ -203,20 +227,11 @@ html, body, #root {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted-text);
+  color: var(--muted-text) !important;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.section-title::before {
-  content: '';
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, #d4a84b, transparent);
-  border-radius: 1px;
 }
 
 /* LABELS */
@@ -323,7 +338,7 @@ html, body, #root {
   border-radius: 8px;
 }
 
-/* DARK SIDEBAR SUPPORT */
+/* SIDEBAR */
 
 :root[data-theme="dark"] .mine-rover-app aside,
 :root[data-theme="dark"] .mine-rover-app nav {
@@ -331,14 +346,34 @@ html, body, #root {
   border-color: var(--border-color);
 }
 
-/* DARK TEXT SUPPORT */
+/* SIDEBAR TEXT */
+
+.mine-rover-app aside,
+.mine-rover-app nav {
+  color: var(--primary-text);
+}
+
+:root[data-theme="dark"] .mine-rover-app aside h1,
+:root[data-theme="dark"] .mine-rover-app aside h2,
+:root[data-theme="dark"] .mine-rover-app aside h3,
+:root[data-theme="dark"] .mine-rover-app nav h1,
+:root[data-theme="dark"] .mine-rover-app nav h2,
+:root[data-theme="dark"] .mine-rover-app nav h3 {
+  color: var(--primary-text) !important;
+}
+
+/* DARK MODE TEXT SUPPORT */
+
+:root[data-theme="dark"] .mine-rover-app {
+  color: var(--primary-text);
+}
 
 :root[data-theme="dark"] .mine-rover-app .section-title,
 :root[data-theme="dark"] .mine-rover-app .label {
-  color: var(--muted-text);
+  color: var(--muted-text) !important;
 }
 
-/* DARK INPUT SUPPORT */
+/* DARK MODE INPUT SUPPORT */
 
 :root[data-theme="dark"] .mine-rover-app input,
 :root[data-theme="dark"] .mine-rover-app select,
