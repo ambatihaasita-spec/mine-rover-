@@ -22,33 +22,41 @@ export default function Sidebar({ active, onSelect }) {
     }
   }
 
+  const muted = 'var(--muted-text)'
+  const primary = 'var(--primary-text)'
+  const border = 'var(--border-color)'
+  const surface = 'var(--sidebar-bg)'
+  const hover = 'var(--app-bg)'
+
   return (
     <aside style={{
       width: '210px',
       minHeight: '100vh',
       flexShrink: 0,
-      background: '#ffffff',
-      borderRight: '1px solid #e2e8f0',
+      background: surface,
+      color: primary,
+      borderRight: `1px solid ${border}`,
       display: 'flex',
       flexDirection: 'column',
+      transition: 'background 0.2s, color 0.2s',
     }}>
 
       <div style={{
         padding: '24px 20px 20px',
-        borderBottom: '1px solid #e2e8f0'
+        borderBottom: `1px solid ${border}`,
       }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          marginBottom: '4px'
+          marginBottom: '4px',
         }}>
           <span style={{ fontSize: '18px' }}>⛏</span>
           <span style={{
             fontSize: '15px',
             fontWeight: 700,
             letterSpacing: '0.08em',
-            color: '#1a2234'
+            color: primary,
           }}>
             MINE<span style={{ color: '#d4a84b' }}>ROVER</span>
           </span>
@@ -57,8 +65,8 @@ export default function Sidebar({ active, onSelect }) {
         <p style={{
           fontSize: '0.6rem',
           letterSpacing: '0.14em',
-          color: '#8896aa',
-          textTransform: 'uppercase'
+          color: muted,
+          textTransform: 'uppercase',
         }}>
           Smart Mine Monitor
         </p>
@@ -83,15 +91,23 @@ export default function Sidebar({ active, onSelect }) {
                 border: 'none',
                 cursor: 'pointer',
                 textAlign: 'left',
-                background: isActive ? `${item.color}15` : 'transparent',
-                outline: isActive ? `1px solid ${item.color}50` : '1px solid transparent',
+                background: isActive
+                  ? `${item.color}15`
+                  : 'transparent',
+                outline: isActive
+                  ? `1px solid ${item.color}50`
+                  : '1px solid transparent',
                 transition: 'all 0.15s',
               }}
               onMouseEnter={e => {
-                if (!isActive) e.currentTarget.style.background = '#f0f4f8'
+                if (!isActive) {
+                  e.currentTarget.style.background = hover
+                }
               }}
               onMouseLeave={e => {
-                if (!isActive) e.currentTarget.style.background = 'transparent'
+                if (!isActive) {
+                  e.currentTarget.style.background = 'transparent'
+                }
               }}
             >
               <span style={{
@@ -102,9 +118,11 @@ export default function Sidebar({ active, onSelect }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: isActive ? `${item.color}20` : '#f0f4f8',
+                background: isActive
+                  ? `${item.color}20`
+                  : hover,
                 fontSize: '13px',
-                color: isActive ? item.color : '#8896aa',
+                color: isActive ? item.color : muted,
               }}>
                 {item.icon}
               </span>
@@ -112,7 +130,7 @@ export default function Sidebar({ active, onSelect }) {
               <span style={{
                 fontSize: '0.82rem',
                 fontWeight: isActive ? 600 : 400,
-                color: isActive ? '#1a2234' : '#5a6578',
+                color: primary,
               }}>
                 {item.label}
               </span>
@@ -134,7 +152,7 @@ export default function Sidebar({ active, onSelect }) {
 
       <div style={{
         padding: '12px 10px',
-        borderTop: '1px solid #e2e8f0'
+        borderTop: `1px solid ${border}`,
       }}>
         <button
           onClick={handleLogout}
@@ -153,7 +171,8 @@ export default function Sidebar({ active, onSelect }) {
             textAlign: 'left',
           }}
           onMouseEnter={e => {
-            e.currentTarget.style.background = '#fff1f1'
+            e.currentTarget.style.background =
+              'rgba(220, 85, 85, 0.12)'
           }}
           onMouseLeave={e => {
             e.currentTarget.style.background = 'transparent'
@@ -165,8 +184,8 @@ export default function Sidebar({ active, onSelect }) {
 
         <p style={{
           fontSize: '0.6rem',
-          color: '#c8d4e0',
-          padding: '8px 10px 0'
+          color: muted,
+          padding: '8px 10px 0',
         }}>
           v1.0 · ESP32 ready
         </p>
