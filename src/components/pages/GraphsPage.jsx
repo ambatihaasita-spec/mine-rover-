@@ -56,7 +56,9 @@ function formatValue(value, unit) {
 }
 
 function SensorAnalyticsCard({ sensor, value, history }) {
-  const values = history.map(point => Number(point.value)).filter(Number.isFinite)
+  const values = history
+    .map(point => Number(point.value))
+    .filter(Number.isFinite)
 
   const minimum = values.length ? Math.min(...values) : 0
   const maximum = values.length ? Math.max(...values) : 0
@@ -72,56 +74,75 @@ function SensorAnalyticsCard({ sensor, value, history }) {
     reading: Number(point.value),
   }))
 
+  const primary = 'var(--primary-text)'
+  const muted = 'var(--muted-text)'
+  const border = 'var(--border-color)'
+  const card = 'var(--card-bg)'
+
   return (
     <section
       className="card"
       style={{
         padding: '20px',
-        background: '#ffffff',
-        border: '1px solid #e5eaf1',
+        background: card,
+        color: primary,
+        border: `1px solid ${border}`,
         borderRadius: '14px',
       }}
     >
-      <div
-        style={{
+      {/* Header */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '10px',
+        marginBottom: '18px',
+      }}>
+        <div style={{
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '10px',
-          marginBottom: '18px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          gap: '10px'
+        }}>
           <span style={{ fontSize: '22px' }}>{sensor.icon}</span>
+
           <div>
-            <h3 style={{ margin: 0, color: '#1a2234', fontSize: '1rem' }}>
+            <h3 style={{
+              margin: 0,
+              color: primary,
+              fontSize: '1rem'
+            }}>
               {sensor.label}
             </h3>
-            <p style={{ margin: '4px 0 0', color: '#8896aa', fontSize: '0.7rem' }}>
+
+            <p style={{
+              margin: '4px 0 0',
+              color: muted,
+              fontSize: '0.7rem'
+            }}>
               Sensor history
             </p>
           </div>
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <p
-            style={{
-              margin: 0,
-              fontSize: '1.5rem',
-              fontWeight: 700,
-              color: sensor.color,
-              fontFamily: 'JetBrains Mono, monospace',
-            }}
-          >
+          <p style={{
+            margin: 0,
+            fontSize: '1.5rem',
+            fontWeight: 700,
+            color: sensor.color,
+            fontFamily: 'JetBrains Mono, monospace',
+          }}>
             {formatValue(value, sensor.unit)}
           </p>
+
           <span className={`pill ${statusStyle.pill}`}>
             {statusStyle.label}
           </span>
         </div>
       </div>
 
+      {/* Chart */}
       <div style={{ width: '100%', height: '230px' }}>
         {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
@@ -129,33 +150,44 @@ function SensorAnalyticsCard({ sensor, value, history }) {
               data={chartData}
               margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
             >
-              <CartesianGrid stroke="#edf1f6" strokeDasharray="3 3" />
+              <CartesianGrid
+                stroke={border}
+                strokeDasharray="3 3"
+              />
+
               <XAxis
                 dataKey="time"
-                tick={{ fill: '#8896aa', fontSize: 10 }}
+                tick={{ fill: muted, fontSize: 10 }}
                 tickLine={false}
-                axisLine={{ stroke: '#e5eaf1' }}
+                axisLine={{ stroke: border }}
                 minTickGap={35}
               />
+
               <YAxis
                 width={55}
-                tick={{ fill: '#8896aa', fontSize: 10 }}
+                tick={{ fill: muted, fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}
                 domain={['auto', 'auto']}
               />
+
               <Tooltip
                 contentStyle={{
-                  border: '1px solid #e5eaf1',
+                  background: card,
+                  color: primary,
+                  border: `1px solid ${border}`,
                   borderRadius: '9px',
                   fontSize: '12px',
                 }}
+                labelStyle={{ color: primary }}
+                itemStyle={{ color: primary }}
                 formatter={value => [
                   formatValue(value, sensor.unit),
                   sensor.label,
                 ]}
                 labelFormatter={label => `Time: ${label}`}
               />
+
               <Line
                 type="monotone"
                 dataKey="reading"
@@ -169,40 +201,46 @@ function SensorAnalyticsCard({ sensor, value, history }) {
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <p style={{ color: '#8896aa', textAlign: 'center', paddingTop: '70px' }}>
+          <p style={{
+            color: muted,
+            textAlign: 'center',
+            paddingTop: '70px'
+          }}>
             No readings available yet
           </p>
         )}
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '10px',
-          marginTop: '14px',
-          paddingTop: '15px',
-          borderTop: '1px solid #edf1f6',
-        }}
-      >
+      {/* Statistics */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: '10px',
+        marginTop: '14px',
+        paddingTop: '15px',
+        borderTop: `1px solid ${border}`,
+      }}>
         {[
           { label: 'Minimum', value: minimum },
           { label: 'Average', value: average },
           { label: 'Maximum', value: maximum },
         ].map(item => (
           <div key={item.label}>
-            <p style={{ margin: 0, fontSize: '0.68rem', color: '#8896aa' }}>
+            <p style={{
+              margin: 0,
+              fontSize: '0.68rem',
+              color: muted
+            }}>
               {item.label}
             </p>
-            <p
-              style={{
-                margin: '5px 0 0',
-                color: '#273449',
-                fontSize: '0.95rem',
-                fontWeight: 600,
-                fontFamily: 'JetBrains Mono, monospace',
-              }}
-            >
+
+            <p style={{
+              margin: '5px 0 0',
+              color: primary,
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              fontFamily: 'JetBrains Mono, monospace',
+            }}>
               {formatValue(item.value, sensor.unit)}
             </p>
           </div>
@@ -219,28 +257,57 @@ export default function GraphsPage({ data }) {
 
   const filteredHistory = useMemo(() => {
     return {
-      gas: (data.history?.gas || []).filter(point => point.timestamp >= cutoff),
-      temp: (data.history?.temp || []).filter(point => point.timestamp >= cutoff),
-      humidity: (data.history?.humidity || []).filter(point => point.timestamp >= cutoff),
+      gas: (data.history?.gas || []).filter(
+        point => point.timestamp >= cutoff
+      ),
+      temp: (data.history?.temp || []).filter(
+        point => point.timestamp >= cutoff
+      ),
+      humidity: (data.history?.humidity || []).filter(
+        point => point.timestamp >= cutoff
+      ),
     }
   }, [data.history, cutoff])
 
+  const primary = 'var(--primary-text)'
+  const muted = 'var(--muted-text)'
+  const border = 'var(--border-color)'
+  const card = 'var(--card-bg)'
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '20px'
+    }}>
+
+      {/* Page heading */}
       <div>
-        <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#1a2234', margin: '0 0 5px' }}>
+        <h2 style={{
+          fontSize: '1.35rem',
+          fontWeight: 700,
+          color: primary,
+          margin: '0 0 5px'
+        }}>
           Analytics
         </h2>
-        <p style={{ fontSize: '0.78rem', color: '#8896aa', margin: 0 }}>
+
+        <p style={{
+          fontSize: '0.78rem',
+          color: muted,
+          margin: 0
+        }}>
           Sensor readings and historical trends
         </p>
       </div>
 
+      {/* Time filter */}
       <div
         className="card"
         style={{
-          background: '#ffffff',
-          border: '1px solid #e5eaf1',
+          background: card,
+          color: primary,
+          border: `1px solid ${border}`,
           borderRadius: '12px',
           padding: '16px',
           display: 'flex',
@@ -251,51 +318,71 @@ export default function GraphsPage({ data }) {
         }}
       >
         <div>
-          <p style={{ margin: 0, color: '#273449', fontWeight: 600, fontSize: '0.85rem' }}>
+          <p style={{
+            margin: 0,
+            color: primary,
+            fontWeight: 600,
+            fontSize: '0.85rem'
+          }}>
             Time Range
           </p>
-          <p style={{ margin: '4px 0 0', color: '#8896aa', fontSize: '0.7rem' }}>
+
+          <p style={{
+            margin: '4px 0 0',
+            color: muted,
+            fontSize: '0.7rem'
+          }}>
             Select the history you want to view
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
-          {TIME_FILTERS.map(filter => (
-            <button
-              key={filter.value}
-              onClick={() => setSelectedRange(filter.value)}
-              style={{
-                padding: '8px 13px',
-                borderRadius: '7px',
-                border: selectedRange === filter.value
-                  ? '1px solid #0891b2'
-                  : '1px solid #e2e8f0',
-                background: selectedRange === filter.value ? '#e0f7fb' : '#ffffff',
-                color: selectedRange === filter.value ? '#087e98' : '#64748b',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {filter.label}
-            </button>
-          ))}
+        <div style={{
+          display: 'flex',
+          gap: '7px',
+          flexWrap: 'wrap'
+        }}>
+          {TIME_FILTERS.map(filter => {
+            const selected = selectedRange === filter.value
+
+            return (
+              <button
+                key={filter.value}
+                onClick={() => setSelectedRange(filter.value)}
+                style={{
+                  padding: '8px 13px',
+                  borderRadius: '7px',
+                  border: selected
+                    ? '1px solid #0891b2'
+                    : `1px solid ${border}`,
+                  background: selected
+                    ? 'rgba(8,145,178,0.16)'
+                    : card,
+                  color: selected ? '#22b8cf' : primary,
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {filter.label}
+              </button>
+            )
+          })}
         </div>
       </div>
 
-      <div
-        style={{
-          padding: '10px 13px',
-          borderRadius: '8px',
-          background: '#fff8e8',
-          border: '1px solid #f4e4bd',
-          color: '#94702b',
-          fontSize: '0.72rem',
-        }}
-      >
+      {/* Demo notice */}
+      <div style={{
+        padding: '10px 13px',
+        borderRadius: '8px',
+        background: 'rgba(245,158,11,0.10)',
+        border: '1px solid rgba(245,158,11,0.25)',
+        color: '#d6a442',
+        fontSize: '0.72rem',
+      }}>
         Demo data active · Graphs show simulated sensor history and update every 2 seconds.
       </div>
 
+      {/* Sensor graphs */}
       {SENSOR_META.map(sensor => (
         <SensorAnalyticsCard
           key={sensor.key}
@@ -304,6 +391,7 @@ export default function GraphsPage({ data }) {
           history={filteredHistory[sensor.key]}
         />
       ))}
+
     </div>
   )
 }
