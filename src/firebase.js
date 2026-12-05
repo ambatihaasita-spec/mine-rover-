@@ -24,6 +24,8 @@ export const auth = initializeAuth(app, {
   popupRedirectResolver: browserPopupRedirectResolver
 });
 
+export const authReady = auth.authStateReady();
+
 export const googleProvider = new GoogleAuthProvider();
 
 export default app;
