@@ -9,12 +9,12 @@ import {
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
+  apiKey: "AIzaSyAQim8px5ioCTob0g5OrnVfl_Y_P6l_0Ts",
+  authDomain: "mine-rover.firebaseapp.com",
+  projectId: "mine-rover",
+  storageBucket: "mine-rover.firebasestorage.app",
+  messagingSenderId: "771002615754",
+  appId: "1:771002615754:web:ae2ed91c7d7ed14d29b133"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -24,8 +24,10 @@ export const auth = initializeAuth(app, {
   popupRedirectResolver: browserPopupRedirectResolver
 });
 
-export const authReady = auth.authStateReady();
+export const authReady = Promise.resolve(auth);
 
 export const googleProvider = new GoogleAuthProvider();
 
-export default app;
+googleProvider.setCustomParameters({
+  prompt: "select_account"
+});
